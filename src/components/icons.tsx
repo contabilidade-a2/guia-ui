@@ -115,7 +115,7 @@ export function RestoreIcon() {
 /** The application mark shown next to its name. */
 export function BrandIcon() {
   return (
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+    <svg className="brand-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#0e6b63" />
       <path d="M10 7h9l4 4v14H10z" fill="#fff" />
       <path d="M13 15h7M13 19h7M13 23h4" stroke="#0e6b63" strokeWidth="1.6" strokeLinecap="round" />

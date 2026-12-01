@@ -1,0 +1,280 @@
+/*
+ * Christmas look, worn only in December (lib/season.ts sets data-season on <html>). Everything here is scoped to that
+ * attribute, so the regular style in styles.css is untouched and comes back by itself in January.
+ * Light theme: white with red and gold. Dark theme: Christmas night.
+ */
+
+.christmas-only {
+  display: none;
+}
+
+:root[data-season='christmas'][data-theme='light'] {
+  --bg: #fbf8f1;
+  --surface: #ffffff;
+  --surface-muted: #f5f0e4;
+  --border: #e7e0cf;
+  --border-soft: #f1ebdd;
+  --control-border: #d8cfb8;
+  --control-bg: #ffffff;
+  --text: #18181b;
+  --text-soft: #3f3f46;
+  --muted: #52525b;
+  --subtle: #68686f;
+  --primary: #b42318;
+  --primary-hover: #8e1b12;
+  --primary-dark: #8e1b12;
+  --primary-text: #a01f15;
+  --primary-soft: #fdecea;
+  --on-primary: #ffffff;
+  --danger: #9b2219;
+  --danger-strong: #b42318;
+  --danger-soft: #fdecea;
+  --pending: #7a4a00;
+  --pending-strong: #b8860b;
+  --pending-soft: #fff4db;
+  --paid: #1e5e38;
+  --paid-strong: #2f7d4f;
+  --paid-soft: #e3f3e8;
+  --neutral-soft: #efebe0;
+  --placeholder: #85857d;
+  --hover-bg: #fdf6f4;
+  --topbar-bg: #ffffff;
+  --topbar-text: #18181b;
+  --avatar-bg: #14532d;
+  --avatar-fg: #ffffff;
+  --deco: #c9a227;
+  --holiday: #8a6a0f;
+  --wire: #3b4a40;
+  --socket: #3b4a40;
+  --brand-icon: url('./assets/christmas/hat.svg');
+  --title-icon: url('./assets/christmas/gift.svg');
+}
+
+:root[data-season='christmas'][data-theme='dark'] {
+  --bg: #0e1a2b;
+  --surface: #132238;
+  --surface-muted: #1a2b45;
+  --border: #22385a;
+  --border-soft: #1c2f4c;
+  --control-border: #2e4a72;
+  --control-bg: #16263d;
+  --text: #f3f1ea;
+  --text-soft: #d9dee7;
+  --muted: #b7c4d6;
+  --subtle: #93a6c1;
+  --primary: #e2b84b;
+  --primary-hover: #f0cb6a;
+  --primary-dark: #f5d886;
+  --primary-text: #e8c25e;
+  --primary-soft: #2a3550;
+  --on-primary: #0e1a2b;
+  --danger: #f2877d;
+  --danger-strong: #f07167;
+  --danger-soft: #3a1f28;
+  --pending: #f0b155;
+  --pending-strong: #e39a1f;
+  --pending-soft: #3a2c1a;
+  --paid: #7fcf9c;
+  --paid-strong: #4cbf77;
+  --paid-soft: #16302a;
+  --neutral-soft: #22324a;
+  --placeholder: #7e8ea6;
+  --hover-bg: #18304f;
+  --topbar-bg: #0b1524;
+  --topbar-text: #f3f1ea;
+  --avatar-bg: #e2b84b;
+  --avatar-fg: #0e1a2b;
+  --deco: #e2b84b;
+  --holiday: #e2b84b;
+  --wire: #3b5578;
+  --socket: #3b5578;
+  --brand-icon: url('./assets/christmas/shooting-star.svg');
+  --title-icon: url('./assets/christmas/ornament.svg');
+}
+
+/* ---------- text over the accent: dark over the gold of the night theme ---------- */
+
+:root[data-season='christmas'] .button-primary,
+:root[data-season='christmas'] .button-primary:hover:not(:disabled),
+:root[data-season='christmas'] .segmented-strong button[aria-pressed='true'],
+:root[data-season='christmas'] .filters-toggle-open .filters-toggle-sign,
+:root[data-season='christmas'] .filters-toggle-active .filters-toggle-sign,
+:root[data-season='christmas'] .calendar-today .calendar-day-number {
+  color: var(--on-primary);
+}
+
+/* ---------- top bar: lights, logo, avatar ---------- */
+
+:root[data-season='christmas'] .topbar {
+  background: var(--topbar-bg);
+  border-bottom: 0;
+}
+
+:root[data-season='christmas'] .topbar .brand,
+:root[data-season='christmas'] .topbar .user-button {
+  color: var(--topbar-text);
+}
+
+:root[data-season='christmas'] .topbar .avatar {
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+}
+
+/* the drawing of the regular logo gives way to the hat or the shooting star, in the same box */
+:root[data-season='christmas'] .brand-icon {
+  background: var(--brand-icon) center / contain no-repeat;
+}
+
+:root[data-season='christmas'] .brand-icon > * {
+  display: none;
+}
+
+:root[data-season='christmas'] .christmas-lights {
+  display: block;
+  height: 30px;
+  overflow: hidden;
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.christmas-lights svg {
+  display: block;
+}
+
+.christmas-wire {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 2;
+}
+
+.christmas-socket {
+  fill: var(--socket);
+}
+
+.christmas-bulb {
+  animation: christmas-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes christmas-twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bulb {
+    animation: none;
+  }
+}
+
+/* ---------- titles ---------- */
+
+:root[data-season='christmas'] .page-header h1::after {
+  content: '';
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  margin-left: 0.6rem;
+  vertical-align: -0.2rem;
+  background: var(--title-icon) center / contain no-repeat;
+}
+
+/* ---------- calendar ---------- */
+
+:root[data-season='christmas'] .calendar-cell {
+  position: relative;
+}
+
+:root[data-season='christmas'] .calendar-holiday {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--holiday);
+}
+
+/* on narrow screens the cell has no room for the word next to the day number */
+@media (max-width: 760px) {
+  :root[data-season='christmas'] .calendar-holiday span {
+    display: none;
+  }
+}
+
+/* light: the count badges become baubles, with a golden cap */
+:root[data-season='christmas'][data-theme='light'] .count-badge {
+  position: relative;
+  min-width: 0.95rem;
+  height: 0.95rem;
+  margin-top: 3px;
+}
+
+:root[data-season='christmas'][data-theme='light'] .count-badge::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 5px;
+  height: 4px;
+  margin-left: -2.5px;
+  border-radius: 1px;
+  background: var(--deco);
+}
+
+/* dark: they glow like the lights */
+:root[data-season='christmas'][data-theme='dark'] .count-badge {
+  color: var(--on-primary);
+}
+
+:root[data-season='christmas'][data-theme='dark'] .count-badge.dot-overdue {
+  box-shadow: 0 0 7px var(--danger-strong);
+}
+
+:root[data-season='christmas'][data-theme='dark'] .count-badge.dot-pending {
+  box-shadow: 0 0 7px var(--pending-strong);
+}
+
+:root[data-season='christmas'][data-theme='dark'] .count-badge.dot-paid {
+  box-shadow: 0 0 7px var(--paid-strong);
+}
+
+:root[data-season='christmas'] .day-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-season='christmas'] .day-panel::after {
+  content: '';
+  position: absolute;
+  top: -22px;
+  right: -22px;
+  width: 120px;
+  height: 120px;
+  background: url('./assets/christmas/snowflake.svg') center / contain no-repeat;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* ---------- Christmas night scenery ---------- */
+
+:root[data-season='christmas'][data-theme='dark'] body {
+  background:
+    url('./assets/christmas/pines.svg') center bottom / 1920px 120px repeat-x,
+    url('./assets/christmas/stars.svg') center top,
+    var(--bg);
+}
+
+/* room for the pines below the page */
+:root[data-season='christmas'][data-theme='dark'] .content {
+  padding-bottom: 9rem;
+}
+
+/* ---------- light: the accent is red, so "Enviado" turns green not to look like "Vencida" ---------- */
+
+:root[data-season='christmas'][data-theme='light'] .badge-sent {
+  background: #e7f2ea;
+  color: #14532d;
+}
