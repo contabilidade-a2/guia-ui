@@ -14,6 +14,7 @@ import { DELETE_SLIP_CONFIRMATION, ORIGIN_LABELS, SLIP_STATUS_LABELS, formatDate
 import { onlyDigits } from '../lib/text'
 import { useLoad } from '../lib/useLoad'
 import { useDialogs } from '../components/dialogContext'
+import { SeasonGreeting } from '../components/ChristmasHoliday'
 
 const PAGE_SIZE = 20
 
@@ -389,6 +390,7 @@ export function SlipListPage() {
             <span className="muted">
               {result.totalItems === 0 ? 'Nenhuma guia' : `Mostrando ${firstShown}–${lastShown} de ${result.totalItems}`}
             </span>
+            <SeasonGreeting />
             <button type="button" className="button button-small" disabled={page === 0} onClick={() => setPage(page - 1)}>
               Anterior
             </button>

@@ -262,18 +262,33 @@
   color: #14532d;
 }
 
-/* ---------- "Boas festas!" at the foot of every screen ---------- */
+/* ---------- "Boas festas!" next to the page buttons of the lists ---------- */
 
-.season-footer {
-  margin-top: 2.5rem;
-  justify-content: center;
+.season-greeting {
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.93rem;
+  gap: 0.35rem;
   font-weight: 600;
   color: var(--holiday);
 }
 
-:root[data-season='christmas'] .season-footer {
-  display: flex;
+:root[data-season='christmas'] .season-greeting {
+  display: inline-flex;
+}
+
+/* phones: "Mostrando…" and the greeting on the first line, the page buttons on the next */
+@media (max-width: 720px) {
+  :root[data-season='christmas'] .pagination .muted {
+    flex: 1 1 auto;
+    flex-basis: auto;
+  }
+
+  :root[data-season='christmas'] .pagination::after {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  :root[data-season='christmas'] .pagination > :not(.muted):not(.season-greeting) {
+    order: 2;
+  }
 }

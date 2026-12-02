@@ -10,6 +10,7 @@ import { ErrorBanner, Field, Loading, Modal, SendStatusBadge, SlipStatusBadge } 
 import { HISTORY_EVENT_LABELS, SLIP_STATUS_LABELS, formatDate, formatDateTime, formatMonth, formatMoney } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
 import { useDialogs } from '../components/dialogContext'
+import { SeasonGreeting } from '../components/ChristmasHoliday'
 
 const PAGE_SIZE = 20
 
@@ -221,6 +222,7 @@ export function DeletedSlipsPage() {
             <span className="muted">
               {result.totalItems} {result.totalItems === 1 ? 'guia excluída' : 'guias excluídas'}
             </span>
+            <SeasonGreeting />
             <button type="button" className="button button-small" disabled={page === 0} onClick={() => setPage(page - 1)}>
               Anterior
             </button>

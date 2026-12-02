@@ -22,6 +22,7 @@ import { INSTALLMENT_STATUS_LABELS, ORIGIN_LABELS, STATE_LABELS } from '../lib/f
 import { onlyDigits } from '../lib/text'
 import { useLoad } from '../lib/useLoad'
 import { useDialogs } from '../components/dialogContext'
+import { SeasonGreeting } from '../components/ChristmasHoliday'
 
 const PAGE_SIZE = 20
 
@@ -249,6 +250,7 @@ export function InstallmentPlansPage() {
                 ? 'Nenhum parcelamento'
                 : `Mostrando ${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + plans.data.items.length} de ${plans.data.totalItems}`}
             </span>
+            <SeasonGreeting />
             <button type="button" className="button button-small" disabled={page === 0} onClick={() => setPage(page - 1)}>
               Anterior
             </button>
