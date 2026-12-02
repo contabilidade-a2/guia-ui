@@ -2992,3 +2992,113 @@ button.overview-cell:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- phones and narrow windows ----------
+   Last in the file on purpose: every filter strip (each screen has its own grid) becomes one field per line, and
+   wide tables keep their columns readable and scroll sideways inside their box instead of squeezing. */
+
+/* top bar: below this the menu no longer fits between the brand and the user and used to break in the middle;
+   brand and user stay on the first line and the whole menu goes to the second */
+@media (max-width: 1180px) {
+  .topbar-user {
+    margin-left: auto;
+  }
+
+  .topbar .nav {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 1000px) {
+  /* Controle contábil: two filters per line, instead of four or five squeezed ones */
+  .content .filters-month,
+  .content .filters-closing,
+  .content .filters-closing-import,
+  .content .filters-holders,
+  .content .filters-catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content .filters-catalog .closing-import-button {
+    grid-column: auto;
+  }
+
+  /* the month's tasks have fixed column widths: below this the task name had no room left */
+  .task-table {
+    min-width: 60rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .content .card.filters,
+  .content .filters-advanced {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content .card.filters > *,
+  .content .filters-advanced > * {
+    grid-column: 1 / -1;
+  }
+
+  .content .filters-companies-end {
+    justify-content: flex-start;
+  }
+
+  /* "Mostrando 1–20 de 44" on its own line; Anterior, the page and Próxima spread on the next */
+  .pagination {
+    justify-content: space-between;
+  }
+
+  .pagination .muted {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+
+  .page-header {
+    align-items: flex-start;
+  }
+
+  /* Uso: "consultado às …" and Atualizar go under the title */
+  .limits-header {
+    flex-wrap: wrap;
+  }
+
+  /* Controle contábil: "Cadastros: Empresas e acesso" goes to a line of its own instead of leaving the screen */
+  .section-tabs {
+    flex-wrap: wrap;
+  }
+
+  .section-tabs > *,
+  .section-tabs .section-tabs-group > button {
+    flex: 1 1 auto;
+    min-height: 2.4rem;
+  }
+
+  /* Acompanhamento: each company becomes a block (name and % on top, the months below in rows) */
+  .overview-table thead {
+    display: none;
+  }
+
+  .overview-table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .overview-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .overview-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .overview-table td:last-child {
+    grid-column: 1 / -1;
+  }
+}

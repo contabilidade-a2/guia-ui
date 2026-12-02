@@ -261,3 +261,19 @@
   background: #e7f2ea;
   color: #14532d;
 }
+
+/* ---------- "Boas festas!" at the foot of every screen ---------- */
+
+.season-footer {
+  margin-top: 2.5rem;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--holiday);
+}
+
+:root[data-season='christmas'] .season-footer {
+  display: flex;
+}
