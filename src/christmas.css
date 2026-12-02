@@ -88,8 +88,8 @@
   --holiday: #e2b84b;
   --wire: #3b5578;
   --socket: #3b5578;
-  --brand-icon: url('./assets/christmas/shooting-star.svg');
-  --title-icon: url('./assets/christmas/ornament.svg');
+  --brand-icon: url('./assets/christmas/hat.svg');
+  --title-icon: url('./assets/christmas/gift.svg');
 }
 
 /* ---------- text over the accent: dark over the gold of the night theme ---------- */
@@ -239,23 +239,6 @@
 
 :root[data-season='christmas'][data-theme='dark'] .count-badge.dot-paid {
   box-shadow: 0 0 7px var(--paid-strong);
-}
-
-:root[data-season='christmas'] .day-panel {
-  position: relative;
-  overflow: hidden;
-}
-
-:root[data-season='christmas'] .day-panel::after {
-  content: '';
-  position: absolute;
-  top: -22px;
-  right: -22px;
-  width: 120px;
-  height: 120px;
-  background: url('./assets/christmas/snowflake.svg') center / contain no-repeat;
-  opacity: 0.18;
-  pointer-events: none;
 }
 
 /* ---------- Christmas night scenery ---------- */
