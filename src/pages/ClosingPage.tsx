@@ -14,6 +14,7 @@ import type {
   MonthProgress,
   OverviewMonth,
   PendingItem,
+  PendingHistoryItem,
   ClosingCompany,
   ClosingTask,
   PhaseDependency,
@@ -639,7 +640,7 @@ function TaskList(props: TaskListProps) {
   async function changePending(item: PendingItem, change: { status: TaskStatus; note: string | null; description?: string }) {
     setError(null)
     try {
-      const saved = await closingApi.changePending(item.id, { ...change, note: change.note?.trim() || null })
+      const saved = await closingApi.changePending(item.id, { ...change, competence, note: change.note?.trim() || null })
       setPending((current) => current.map((other) => (other.id === saved.id ? saved : other)))
       onChanged()
     } catch (caught) {
@@ -648,7 +649,9 @@ function TaskList(props: TaskListProps) {
   }
 
   async function deletePending(item: PendingItem) {
-    if (!(await dialogs.confirm({ title: 'Excluir pendência', message: item.description, confirmLabel: 'Excluir', danger: true }))) return
+    const months = item.openedIn !== competence || item.resolvedIn !== competence
+    const message = months ? `${item.description}\n\nEla será excluída de todos os meses em que aparece.` : item.description
+    if (!(await dialogs.confirm({ title: 'Excluir pendência', message, confirmLabel: 'Excluir', danger: true }))) return
     setError(null)
     try {
       await closingApi.deletePending(item.id)
@@ -747,6 +750,7 @@ function TaskList(props: TaskListProps) {
       {(!filtering || shownPending.length > 0) && (!filter.stage || filter.stage === PENDING_STAGE) && (
         <PendingStage
           items={shownPending}
+          competence={competence}
           firstNumber={tasks.length + 1}
           canAdd={!filtering}
           onAdd={addPending}
@@ -768,6 +772,8 @@ const PENDING_STATUSES: TaskStatus[] = ['PENDING', 'IN_PROGRESS', 'DONE']
 
 interface PendingStageProps {
   items: PendingItem[]
+  /** `yyyy-MM` open on the screen: items written before it show "Desde MM/AAAA". */
+  competence: string
   /** The number of the first item: the pending items continue the numbering of the tasks. */
   firstNumber: number
   /** Without filters the stage is always shown, with the line to add a new item. */
@@ -777,8 +783,9 @@ interface PendingStageProps {
   onDelete: (item: PendingItem) => void
 }
 
-function PendingStage({ items, firstNumber, canAdd, onAdd, onChange, onDelete }: PendingStageProps) {
+function PendingStage({ items, competence, firstNumber, canAdd, onAdd, onChange, onDelete }: PendingStageProps) {
   const [open, setOpen] = useState(true)
+  const [history, setHistory] = useState<{ item: PendingItem; number: number } | null>(null)
   const [text, setText] = useState('')
   const [adding, setAdding] = useState(false)
 
@@ -814,7 +821,15 @@ function PendingStage({ items, firstNumber, canAdd, onAdd, onChange, onDelete }:
             </thead>
             <tbody>
               {items.map((item, index) => (
-                <PendingLine key={item.id} item={item} number={firstNumber + index} onChange={onChange} onDelete={onDelete} />
+                <PendingLine
+                  key={item.id}
+                  item={item}
+                  number={firstNumber + index}
+                  competence={competence}
+                  onChange={onChange}
+                  onDelete={onDelete}
+                  onHistory={() => setHistory({ item, number: firstNumber + index })}
+                />
               ))}
               {canAdd && (
                 <tr className="pending-add">
@@ -839,18 +854,59 @@ function PendingStage({ items, firstNumber, canAdd, onAdd, onChange, onDelete }:
           </table>
         </div>
       )}
+      {history && <PendingHistoryModal item={history.item} number={history.number} onClose={() => setHistory(null)} />}
     </section>
+  )
+}
+
+const PENDING_ACTION_LABELS: Record<PendingHistoryItem['action'], string> = {
+  CREATED: 'Incluída',
+  STATUS: 'Status',
+  EDITED: 'Texto alterado',
+}
+
+function PendingHistoryModal({ item, number, onClose }: { item: PendingItem; number: number; onClose: () => void }) {
+  const entries = useLoad(() => closingApi.pendingHistory(item.id), [item.id])
+  return (
+    <Modal title={`Histórico · ${number}. ${item.description}`} onClose={onClose}>
+      <ErrorBanner message={entries.error} />
+      {entries.loading && <Loading />}
+      {entries.data && entries.data.length === 0 && <p className="muted">Nenhuma alteração.</p>}
+      {entries.data && entries.data.length > 0 && (
+        <ul className="task-history">
+          {entries.data.map((entry, index) => (
+            <li key={index}>
+              <span className="task-history-when">{formatDateTime(entry.at)}</span>
+              <span>
+                <strong>{entry.userName}</strong> · {PENDING_ACTION_LABELS[entry.action]}
+                {entry.action === 'STATUS' && entry.fromStatus && entry.toStatus && (
+                  <>
+                    : {TASK_STATUS_LABELS[entry.fromStatus]} → {TASK_STATUS_LABELS[entry.toStatus]}
+                  </>
+                )}
+                {entry.competence && <> · competência {formatMonth(entry.competence)}</>}
+                {entry.detail && (
+                  <span className="muted task-history-note">{entry.action === 'EDITED' ? `Antes: ${entry.detail}` : entry.detail}</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
   )
 }
 
 interface PendingLineProps {
   item: PendingItem
   number: number
+  competence: string
+  onHistory: () => void
   onChange: (item: PendingItem, change: { status: TaskStatus; note: string | null; description?: string }) => void
   onDelete: (item: PendingItem) => void
 }
 
-function PendingLine({ item, number, onChange, onDelete }: PendingLineProps) {
+function PendingLine({ item, number, competence, onChange, onDelete, onHistory }: PendingLineProps) {
   const dialogs = useDialogs()
   const [note, setNote] = useState(item.note ?? '')
   const [lastNote, setLastNote] = useState(item.note)
@@ -895,10 +951,19 @@ function PendingLine({ item, number, onChange, onDelete }: PendingLineProps) {
       <td>
         <div className="task-name" title={`Incluída por ${item.createdBy} em ${formatDateTime(item.createdAt)}`}>
           {item.description}
+          {item.openedIn < competence && <span className="badge badge-archived pending-since">Desde {formatMonth(item.openedIn)}</span>}
         </div>
       </td>
       <td>
-        <span className={`badge ${TASK_STATUS_BADGES[item.status]}`}>{TASK_STATUS_LABELS[item.status]}</span>
+        <span
+          className={`badge ${TASK_STATUS_BADGES[item.status]}`}
+          title={done && item.resolvedIn ? `Resolvida em ${formatMonth(item.resolvedIn)}` : undefined}
+        >
+          {TASK_STATUS_LABELS[item.status]}
+        </span>
+        {done && item.resolvedIn && item.resolvedIn !== competence && (
+          <div className="muted task-annual">Resolvida em {formatMonth(item.resolvedIn)}</div>
+        )}
       </td>
       <td className="task-who">
         {done && item.doneBy ? (
@@ -913,6 +978,7 @@ function PendingLine({ item, number, onChange, onDelete }: PendingLineProps) {
           aria-label={`Pendência ${number}: observação`}
           maxLength={500}
           value={note}
+          title={note.trim() || undefined}
           placeholder="—"
           onChange={(e) => setNote(e.target.value)}
           onBlur={() => note.trim() !== (item.note ?? '') && onChange(item, { status: item.status, note })}
@@ -920,6 +986,9 @@ function PendingLine({ item, number, onChange, onDelete }: PendingLineProps) {
         />
       </td>
       <td className="row-actions task-actions">
+        <button type="button" className="icon-action" title="Histórico" aria-label={`Histórico da pendência ${number}`} onClick={onHistory}>
+          <HistoryIcon />
+        </button>
         <span className="task-menu-wrapper" ref={menuRef}>
           <button
             type="button"
@@ -1128,6 +1197,7 @@ function TaskLine({ task, onChange, onHistory, onOpenBalances }: TaskLineProps) 
             aria-label={`Tarefa ${task.number}: observação`}
             maxLength={500}
             value={note}
+            title={note.trim() || undefined}
             placeholder="—"
             onChange={(e) => setNote(e.target.value)}
             onBlur={() => note.trim() !== (task.note ?? '') && onChange(task, task.status, note)}
@@ -1870,6 +1940,7 @@ function BalanceLine({ row, onSave }: { row: HolderBalance; onSave: (row: Holder
           aria-label={`${holder.code}: observação`}
           maxLength={500}
           value={note}
+          title={note.trim() || undefined}
           placeholder="—"
           onChange={(e) => setNote(e.target.value)}
           onBlur={() => note.trim() !== (row.note ?? '') && onSave(row, { note })}

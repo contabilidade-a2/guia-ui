@@ -434,6 +434,22 @@ export interface PendingItem {
   doneAt: string | null
   updatedBy: string | null
   updatedAt: string | null
+  /** `yyyy-MM` it was written in: it shows from there on, until it is resolved. */
+  openedIn: string
+  /** `yyyy-MM` it was concluded in, the last month it shows in; null while open. */
+  resolvedIn: string | null
+}
+
+export interface PendingHistoryItem {
+  action: 'CREATED' | 'STATUS' | 'EDITED'
+  fromStatus: TaskStatus | null
+  toStatus: TaskStatus | null
+  /** `yyyy-MM` open on the screen. */
+  competence: string | null
+  /** The note when the status changed; the previous text when it was edited. */
+  detail: string | null
+  userName: string
+  at: string
 }
 
 export interface TaskHistoryItem {

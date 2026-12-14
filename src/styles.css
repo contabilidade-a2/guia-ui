@@ -2591,6 +2591,14 @@ td.nowrap {
   font-size: 0.85rem;
 }
 
+/* "Desde MM/AAAA" on a pending item carried from an earlier month (asked on 14/12/2026). */
+.pending-since {
+  margin-left: 0.5rem;
+  vertical-align: middle;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
 .task-deadline-late {
   color: var(--danger);
   font-weight: 600;
