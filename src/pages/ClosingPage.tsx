@@ -11,6 +11,8 @@ import type {
   HolderBalance,
   HolderType,
   ImportReport,
+  OfxOutcome,
+  OfxReport,
   MonthProgress,
   OverviewMonth,
   PendingItem,
@@ -1655,6 +1657,7 @@ function StatusCounts({ rows }: { rows: HolderBalance[] }) {
 /** The balances of the bank holders (the balance task), in their own tab, for the month and company chosen on screen. */
 function BalancePanel({ period, canImport }: { period: Period; canImport: boolean }) {
   const [importing, setImporting] = useState(false)
+  const [ofxReport, setOfxReport] = useState<OfxReport | null>(null)
   const { competence } = period
   const companyId = period.companyId ?? 0
   const valid = validPeriod(period) && period.companyId !== null
@@ -1736,9 +1739,24 @@ function BalancePanel({ period, canImport }: { period: Period; canImport: boolea
         </Field>
         <AdvancedToggle open={advancedOpen} inUse={advancedChips.length > 0} onToggle={() => setAdvancedOpen(!advancedOpen)} />
         {canImport && (
-          <button type="button" className="button closing-import-button" onClick={() => setImporting(true)}>
-            Importar CSV
-          </button>
+          <div className="closing-import-buttons">
+            <OfxImportButton
+              disabled={!valid}
+              onImport={async (files) => {
+                setOfxReport(null)
+                setSaveError(null)
+                try {
+                  setOfxReport(await closingApi.importOfx(companyId, competence, files))
+                  balances.reload()
+                } catch (caught) {
+                  setSaveError(errorMessage(caught))
+                }
+              }}
+            />
+            <button type="button" className="button closing-import-button" onClick={() => setImporting(true)}>
+              Importar CSV
+            </button>
+          </div>
         )}
         <FilterRow
           chips={advancedChips}
@@ -1798,6 +1816,11 @@ function BalancePanel({ period, canImport }: { period: Period; canImport: boolea
           />
         )
       })}
+      {ofxReport && (
+        <Modal title="Importação de OFX" onClose={() => setOfxReport(null)}>
+          <OfxReportView report={ofxReport} competence={competence} />
+        </Modal>
+      )}
       {importing && (
         <Modal title="Importar CSV" onClose={() => setImporting(false)}>
           <ImportSection
@@ -2679,6 +2702,119 @@ function TemplateForm({ template, companies, defaultFrom, onClose, onSaved }: Te
         </div>
       </form>
     </Modal>
+  )
+}
+
+// ---------- OFX import (administrator; only the statement balance of checking accounts) ----------
+
+/** Picks one or more OFX files and sends them at once: no confirmation, the result comes in a dialog. */
+function OfxImportButton({ disabled, onImport }: { disabled: boolean; onImport: (files: { name: string; content: string }[]) => Promise<void> }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [sending, setSending] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="button closing-import-button"
+        disabled={disabled || sending}
+        title="Preenche o saldo do extrato das contas correntes que ainda estão sem ele"
+        onClick={() => input.current?.click()}
+      >
+        {sending ? 'Importando…' : 'Importar OFX'}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept=".ofx,.OFX"
+        multiple
+        hidden
+        onChange={async (e) => {
+          const chosen = Array.from(e.target.files ?? [])
+          e.target.value = ''
+          if (chosen.length === 0) return
+          setSending(true)
+          try {
+            // Banks write OFX in Windows-1252; reading it as UTF-8 would garble the accents.
+            const decoder = new TextDecoder('windows-1252')
+            const files = await Promise.all(
+              chosen.map(async (file) => ({ name: file.name, content: decoder.decode(await file.arrayBuffer()) })),
+            )
+            await onImport(files)
+          } finally {
+            setSending(false)
+          }
+        }}
+      />
+    </>
+  )
+}
+
+const OFX_OUTCOME_LABELS: Record<OfxOutcome, string> = {
+  FILLED: 'Preenchido',
+  KEPT: 'Mantido',
+  DUPLICATE: 'Repetido',
+  INVESTMENT: 'Aplicação',
+  NOT_FOUND: 'Conta não encontrada',
+  AMBIGUOUS: 'Mais de um portador',
+  NO_BALANCE: 'Sem saldo do mês',
+  INVALID: 'Arquivo inválido',
+}
+
+const OFX_OUTCOME_BADGES: Record<OfxOutcome, string> = {
+  FILLED: 'badge-paid',
+  KEPT: 'badge-archived',
+  DUPLICATE: 'badge-archived',
+  INVESTMENT: 'badge-archived',
+  NOT_FOUND: 'badge-overdue',
+  AMBIGUOUS: 'badge-overdue',
+  NO_BALANCE: 'badge-pending',
+  INVALID: 'badge-overdue',
+}
+
+function OfxReportView({ report, competence }: { report: OfxReport; competence: string }) {
+  const kept = report.results.filter((item) => item.outcome === 'KEPT').length
+  const others = report.results.length - report.filled - kept
+  return (
+    <div className="closing-import ofx-report" role="status">
+      <p className="ofx-report-summary">
+        Competência {formatMonth(competence)}: <strong>{report.filled}</strong>{' '}
+        {report.filled === 1 ? 'saldo preenchido' : 'saldos preenchidos'}
+        {kept > 0 && <> · {kept} {kept === 1 ? 'mantido' : 'mantidos'}</>}
+        {others > 0 && <> · {others} sem preenchimento</>}
+      </p>
+      <div className="table-wrapper">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Arquivo</th>
+              <th>Portador</th>
+              <th className="right">Saldo no arquivo</th>
+              <th>Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.results.map((item, index) => (
+              <tr key={`${item.fileName}-${index}`}>
+                <td className="ofx-file" title={item.account ? `Conta ${item.account}` : undefined}>
+                  {item.fileName}
+                </td>
+                <td>{item.holderCode ?? <span className="muted">—</span>}</td>
+                <td className="right">
+                  {item.balance === null ? <span className="muted">—</span> : formatMoney(item.balance)}
+                </td>
+                <td>
+                  <span className={`badge ${OFX_OUTCOME_BADGES[item.outcome]}`}>{OFX_OUTCOME_LABELS[item.outcome]}</span>
+                  {item.outcome === 'KEPT' && item.currentBalance !== null && (
+                    <div className="muted ofx-note">já tinha {formatMoney(item.currentBalance)}</div>
+                  )}
+                  {item.message && <div className="muted ofx-note">{item.message}</div>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   )
 }
 

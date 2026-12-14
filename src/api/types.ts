@@ -385,6 +385,26 @@ export interface ImportReport {
   ignored: { line: number; message: string }[]
 }
 
+export type OfxOutcome = 'FILLED' | 'KEPT' | 'DUPLICATE' | 'INVESTMENT' | 'NOT_FOUND' | 'AMBIGUOUS' | 'NO_BALANCE' | 'INVALID'
+
+export interface OfxFileResult {
+  fileName: string
+  outcome: OfxOutcome
+  bankCode: string | null
+  account: string | null
+  holderCode: string | null
+  /** The month-end balance read from the file. */
+  balance: number | null
+  /** The balance already saved, when it was kept. */
+  currentBalance: number | null
+  message: string | null
+}
+
+export interface OfxReport {
+  filled: number
+  results: OfxFileResult[]
+}
+
 // ---------- Controle contábil (etapa 2: tarefas do mês) ----------
 
 export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'DONE' | 'NOT_APPLICABLE'

@@ -21,6 +21,7 @@ import type {
   HolderBalance,
   HolderBalanceInput,
   ImportReport,
+  OfxReport,
   Company,
   CompanyInput,
   DeletedSlip,
@@ -186,6 +187,9 @@ export const closingApi = {
     request<HolderBalance[]>('GET', `/api/closing/balances?companyId=${companyId}&competence=${competence}`),
   saveBalance: (input: HolderBalanceInput) => request<HolderBalance>('PUT', '/api/closing/balances', input),
   importCsv: (competence: string, csv: string) => request<ImportReport>('POST', '/api/closing/import', { competence, csv }),
+  /** Fills only the empty statement balances of the company's checking accounts; nothing else changes. */
+  importOfx: (companyId: number, competence: string, files: { name: string; content: string }[]) =>
+    request<OfxReport>('POST', '/api/closing/import-ofx', { companyId, competence, files }),
   tasks: (companyId: number, competence: string) =>
     request<ClosingTask[]>('GET', `/api/closing/tasks?companyId=${companyId}&competence=${competence}`),
   /** A 428 answer means the previous phase is open: ask the user and send again with `confirmDependency`. */

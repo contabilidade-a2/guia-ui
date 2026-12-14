@@ -2804,6 +2804,26 @@ td.nowrap {
   white-space: nowrap;
 }
 
+.closing-import-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-self: end;
+}
+
+.ofx-report-summary {
+  margin: 0;
+}
+
+.ofx-file {
+  overflow-wrap: anywhere;
+}
+
+.ofx-note {
+  font-size: 0.82rem;
+  margin-top: 0.2rem;
+}
+
 /* the import inside its dialog: no card around the form, and a wider dialog */
 .modal:has(.closing-import) {
   max-width: 56rem;
