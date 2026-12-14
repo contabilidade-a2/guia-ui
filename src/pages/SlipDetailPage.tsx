@@ -110,6 +110,7 @@ function SlipDetailView({ slipId }: { slipId: number }) {
             <h1>{slip.subject}</h1>
             <SlipStatusBadge status={slip.status} />
             <SendStatusBadge status={slip.sendStatus} />
+            {slip.complementary && <span className="badge badge-archived">Complementar</span>}
           </div>
           <div className="page-subtitle">
             {slip.company.name} · {dueText(slip)}

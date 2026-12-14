@@ -2992,3 +2992,10 @@ button.overview-cell:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* "Complementar" next to the subject in the slip list (partial payment of a tax already with a slip). */
+.complementary-tag {
+  margin-left: 0.5rem;
+  vertical-align: middle;
+  font-size: 0.75rem;
+}

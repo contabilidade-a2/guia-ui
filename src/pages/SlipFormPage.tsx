@@ -30,6 +30,7 @@ interface FormState {
   dueDate: string
   fileUrl: string
   sendStatus: SendStatus
+  complementary: boolean
 }
 
 const EMPTY_FORM: FormState = {
@@ -46,6 +47,7 @@ const EMPTY_FORM: FormState = {
   dueDate: '',
   fileUrl: '',
   sendStatus: 'SENT',
+  complementary: false,
 }
 
 function toFormState(slip: SlipDetail | null): FormState {
@@ -64,6 +66,7 @@ function toFormState(slip: SlipDetail | null): FormState {
     dueDate: slip.dueDate,
     fileUrl: slip.fileUrl ?? '',
     sendStatus: slip.sendStatus,
+    complementary: slip.complementary,
   }
 }
 
@@ -210,6 +213,7 @@ function SlipForm({ slipId, companies, slipTypes, installmentPlans, slip }: Slip
       sendStatus: slipId === null ? undefined : form.sendStatus,
       installmentPlanId: form.installmentPlanId ? Number(form.installmentPlanId) : null,
       installmentNumber: form.installmentPlanId && form.installmentNumber ? Number(form.installmentNumber) : null,
+      complementary: !form.installmentPlanId && form.complementary,
     }
     try {
       let result: SlipDetail
@@ -219,18 +223,19 @@ function SlipForm({ slipId, companies, slipTypes, installmentPlans, slip }: Slip
         try {
           result = await slipsApi.create(input)
         } catch (caught) {
-          // Another slip of the same installment plan, installment and competence: the API asks before canceling it.
+          // Another slip of the same company, plan (or slip type) and competence: the API asks first. With a plan the
+          // earlier one is canceled; without, it is only a warning.
           if (!(caught instanceof ApiError) || caught.status !== 428) throw caught
-          const confirmed = await dialogs.confirm({
-            title: 'Substituir a guia anterior',
-            message: caught.message,
-            confirmLabel: 'Salvar e cancelar a anterior',
-          })
+          const confirmed = await dialogs.confirm(
+            input.installmentPlanId
+              ? { title: 'Substituir a guia anterior', message: caught.message, confirmLabel: 'Salvar e cancelar a anterior' }
+              : { title: 'Guia já lançada', message: caught.message, confirmLabel: 'Salvar mesmo assim' },
+          )
           if (!confirmed) {
             setSubmitting(false)
             return
           }
-          result = await slipsApi.create({ ...input, confirmReplace: true })
+          result = await slipsApi.create({ ...input, confirmDuplicate: true })
         }
       }
       if (saveAndNew.current && slipId === null) {
@@ -349,6 +354,12 @@ function SlipForm({ slipId, companies, slipTypes, installmentPlans, slip }: Slip
             <input type="date" value={form.dueDate} onChange={(e) => set('dueDate', e.target.value)} required />
           </Field>
         </div>
+        {!hasPlan && (
+          <label className="checkbox" title="Pagamento parcial ou adicional de um imposto que já tem guia nesta competência">
+            <input type="checkbox" checked={form.complementary} onChange={(e) => set('complementary', e.target.checked)} />
+            Guia complementar (pagamento parcial)
+          </label>
+        )}
       </fieldset>
 
       {slipId !== null && (

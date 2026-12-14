@@ -135,6 +135,8 @@ export interface SlipSummary {
   status: SlipStatus
   sentAt: string
   dueDate: string
+  /** A partial or extra payment of a tax that already has a slip in the competence. */
+  complementary: boolean
 }
 
 export interface SlipDetail extends SlipSummary {
@@ -167,8 +169,10 @@ export interface SlipInput {
   sendStatus?: SendStatus
   installmentPlanId: number | null
   installmentNumber: number | null
-  /** Creation only: cancel the earlier slip of the same plan, installment and competence (after the 428 warning). */
-  confirmReplace?: boolean
+  /** A partial or extra payment (no warning about another slip of the same tax and competence); dropped with a plan. */
+  complementary: boolean
+  /** Creation only: go ahead after the 428 warning about another slip of the same company, plan or type and competence. */
+  confirmDuplicate?: boolean
 }
 
 /**

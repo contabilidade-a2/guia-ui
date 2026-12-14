@@ -337,6 +337,7 @@ export function SlipListPage() {
                       <Link to={`/slips/${slip.id}`} className="plain-link cell-title">
                         {slip.subject}
                       </Link>
+                      {slip.complementary && <span className="badge badge-archived complementary-tag">Complementar</span>}
                       <div className="cell-sub">{slip.company.name}</div>
                     </td>
                     <td>{slip.slipType.name}</td>
