@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { errorMessage, fieldErrors } from '../api/client'
+import { ApiError, errorMessage, fieldErrors } from '../api/client'
 import { companiesApi, installmentPlansApi, slipTypesApi, slipsApi } from '../api/endpoints'
 import type { Company, InstallmentPlan, SendStatus, SlipDetail, SlipInput, SlipType } from '../api/types'
 import { CurrencyInput } from '../components/CurrencyInput'
+import { useDialogs } from '../components/dialogContext'
 import { ChevronLeftIcon } from '../components/icons'
 import { MonthInput } from '../components/MonthInput'
 import { SearchableSelect } from '../components/SearchableSelect'
@@ -130,6 +131,7 @@ function SlipForm({ slipId, companies, slipTypes, installmentPlans, slip }: Slip
   const [saved, setSaved] = useState<string | null>(null)
   // Which button submitted the form: the plain one goes to the slip, the other starts a new one.
   const saveAndNew = useRef(false)
+  const dialogs = useDialogs()
 
   function set<K extends keyof FormState>(name: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [name]: value }))
@@ -210,7 +212,27 @@ function SlipForm({ slipId, companies, slipTypes, installmentPlans, slip }: Slip
       installmentNumber: form.installmentPlanId && form.installmentNumber ? Number(form.installmentNumber) : null,
     }
     try {
-      const result = slipId === null ? await slipsApi.create(input) : await slipsApi.update(slipId, input)
+      let result: SlipDetail
+      if (slipId !== null) {
+        result = await slipsApi.update(slipId, input)
+      } else {
+        try {
+          result = await slipsApi.create(input)
+        } catch (caught) {
+          // Another slip of the same installment plan, installment and competence: the API asks before canceling it.
+          if (!(caught instanceof ApiError) || caught.status !== 428) throw caught
+          const confirmed = await dialogs.confirm({
+            title: 'Substituir a guia anterior',
+            message: caught.message,
+            confirmLabel: 'Salvar e cancelar a anterior',
+          })
+          if (!confirmed) {
+            setSubmitting(false)
+            return
+          }
+          result = await slipsApi.create({ ...input, confirmReplace: true })
+        }
+      }
       if (saveAndNew.current && slipId === null) {
         setSaved(`Guia "${result.subject}" cadastrada. Preencha a próxima.`)
         setForm(EMPTY_FORM)

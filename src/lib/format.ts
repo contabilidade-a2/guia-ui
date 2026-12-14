@@ -168,6 +168,7 @@ export const HISTORY_EVENT_LABELS: Record<HistoryEventType, string> = {
   RECEIPT_REMOVED: 'Comprovante removido',
   DELETED: 'Guia excluída',
   RESTORED: 'Guia restaurada',
+  REPLACED: 'Cancelada: substituída por nova guia',
 }
 
 export const BALANCE_STATUS_LABELS: Record<BalanceStatus, string> = {

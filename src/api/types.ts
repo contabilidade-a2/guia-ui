@@ -1,7 +1,7 @@
 export type UserRole = 'FISCAL' | 'FINANCIAL' | 'ACCOUNTING' | 'ADMIN'
 export type SendStatus = 'SENT' | 'CANCELED' | 'ARCHIVED'
 export type SlipStatus = 'PENDING' | 'OVERDUE' | 'PAID'
-export type HistoryEventType = 'CREATED' | 'OPENED' | 'RECEIPT_ADDED' | 'RECEIPT_REMOVED' | 'DELETED' | 'RESTORED'
+export type HistoryEventType = 'CREATED' | 'OPENED' | 'RECEIPT_ADDED' | 'RECEIPT_REMOVED' | 'DELETED' | 'RESTORED' | 'REPLACED'
 
 export interface User {
   id: number
@@ -167,6 +167,8 @@ export interface SlipInput {
   sendStatus?: SendStatus
   installmentPlanId: number | null
   installmentNumber: number | null
+  /** Creation only: cancel the earlier slip of the same plan, installment and competence (after the 428 warning). */
+  confirmReplace?: boolean
 }
 
 /**
