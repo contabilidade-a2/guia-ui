@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ROLE_LABELS } from '../lib/format'
 import { currentTheme, saveTheme } from '../lib/theme'
 import type { Theme } from '../lib/theme'
+import { ChristmasLights } from './ChristmasLights'
 import { BrandIcon } from './icons'
 
 /** `Maria da Silva` → `MS`: first and last name. */
@@ -164,6 +165,7 @@ export function Layout() {
           <UserMenu key={location.pathname} name={user.name} role={ROLE_LABELS[user.role]} onLogout={logout} />
         </div>
       </header>
+      <ChristmasLights />
       <main className="content">
         <Outlet />
       </main>

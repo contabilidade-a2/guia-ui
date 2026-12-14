@@ -16,6 +16,11 @@
         }
         document.documentElement.dataset.theme = theme
       } catch (e) {}
+      // Same for the Christmas look, every December in Brazil (src/lib/season.ts).
+      try {
+        var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+        if (today.slice(5, 7) === '12') document.documentElement.dataset.season = 'christmas'
+      } catch (e) {}
     </script>
     <title>Sistema Contábil</title>
   </head>

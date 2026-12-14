@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { calendarApi } from '../api/endpoints'
 import type { CalendarDay, SlipTypeGroup } from '../api/types'
+import { ChristmasHoliday } from '../components/ChristmasHoliday'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 import { ErrorBanner, Loading, SlipStatusBadge } from '../components/ui'
 import {
@@ -143,6 +144,7 @@ export function CalendarPage() {
                   aria-pressed={date === selected}
                 >
                   <span className="calendar-day-number">{index + 1}</span>
+                  {month === 12 && index + 1 === 25 && <ChristmasHoliday />}
                   {info && (
                     <span className="calendar-badges">
                       {badges(info).map((badge) => (
