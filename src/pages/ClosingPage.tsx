@@ -1666,7 +1666,10 @@ function BalancePanel({ period, canImport }: { period: Period; canImport: boolea
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [sort, setSort] = useState<SortState<BalanceSortField> | null>(null)
   const [rows, setRows] = useState<HolderBalance[]>([])
-  /** Rows edited on screen stay visible under "Pendentes e divergentes", so a row doesn't vanish while being checked. */
+  /**
+   * Rows edited on screen stay visible under "Pendentes e divergentes", so a row doesn't vanish while being checked;
+   * a row marked "sem movimento" leaves at once (asked by the user on 16/12/2026).
+   */
   const [touched, setTouched] = useState<Set<number>>(new Set())
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -1713,7 +1716,7 @@ function BalancePanel({ period, canImport }: { period: Period; canImport: boolea
 
   const statusMatches = (row: HolderBalance) =>
     statusFilter === 'ALL' ||
-    (statusFilter === 'OPEN' ? OPEN_STATUSES.has(row.status) || touched.has(row.holder.id) : row.status === statusFilter)
+    (statusFilter === 'OPEN' ? OPEN_STATUSES.has(row.status) || (touched.has(row.holder.id) && row.status !== 'NO_MOVEMENT') : row.status === statusFilter)
   const visible = rows.filter((row) => statusMatches(row) && matchesHolder(row.holder, holderFilter))
   const advancedChips = holderFilterChips(holderFilter, setHolderFilter, ['holder', 'bank', 'account'])
   const filtering = statusFilter !== 'OPEN' || advancedChips.length > 0
