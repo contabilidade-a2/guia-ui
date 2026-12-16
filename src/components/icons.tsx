@@ -79,6 +79,20 @@ export function ArrowUpIcon() {
   )
 }
 
+/** Six dots: the handle that drags a row. */
+export function GripIcon() {
+  return (
+    <Icon>
+      <circle cx="9" cy="6" r="1" />
+      <circle cx="15" cy="6" r="1" />
+      <circle cx="9" cy="12" r="1" />
+      <circle cx="15" cy="12" r="1" />
+      <circle cx="9" cy="18" r="1" />
+      <circle cx="15" cy="18" r="1" />
+    </Icon>
+  )
+}
+
 export function ArrowDownIcon() {
   return (
     <Icon>

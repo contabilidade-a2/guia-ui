@@ -27,7 +27,7 @@ import type {
 } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { CheckboxList } from '../components/CheckboxList'
-import { ArrowDownIcon, ArrowUpIcon, DeleteIcon, EditIcon, IconButton } from '../components/icons'
+import { ArrowDownIcon, ArrowUpIcon, DeleteIcon, EditIcon, GripIcon, IconButton } from '../components/icons'
 import { MonthInput } from '../components/MonthInput'
 import { SignedMoneyInput } from '../components/SignedMoneyInput'
 import { ErrorBanner, Field, Loading, Modal, Segmented, SortableHeader } from '../components/ui'
@@ -2408,6 +2408,32 @@ function CatalogSection({ firstCompetence }: { firstCompetence: string }) {
       (!statusFilter || (statusFilter === 'active') === isActive(template)),
   )
 
+  /**
+   * Drag and drop inside a phase (asked by the user on 16/12/2026: taking the last task to the top one place at a time
+   * was slow). Dropped on a row above, the task goes before it; on a row below, after it. The arrows stay for touch.
+   */
+  const [dragged, setDragged] = useState<TaskTemplate | null>(null)
+  const [dropTarget, setDropTarget] = useState<number | null>(null)
+  const phaseOf = (template: TaskTemplate) => all.filter((item) => item.phase === template.phase)
+  const canDrop = (target: TaskTemplate) => dragged !== null && dragged.id !== target.id && dragged.phase === target.phase
+  const dropSide = (target: TaskTemplate) =>
+    dragged && phaseOf(target).indexOf(target) < phaseOf(dragged).indexOf(dragged) ? 'drop-before' : 'drop-after'
+
+  async function place(template: TaskTemplate, target: TaskTemplate) {
+    setError(null)
+    try {
+      await closingApi.placeTaskTemplate(template.id, phaseOf(target).indexOf(target))
+      templates.reload()
+    } catch (caught) {
+      setError(errorMessage(caught))
+    }
+  }
+
+  function endDrag() {
+    setDragged(null)
+    setDropTarget(null)
+  }
+
   async function move(template: TaskTemplate, up: boolean) {
     setError(null)
     try {
@@ -2466,6 +2492,7 @@ function CatalogSection({ firstCompetence }: { firstCompetence: string }) {
             <table className="catalog-table">
               <thead>
                 <tr>
+                  <th aria-label="Arrastar" className="drag-cell" />
                   <th>Tarefa</th>
                   <th>Quando</th>
                   <th>Empresas</th>
@@ -2477,7 +2504,7 @@ function CatalogSection({ firstCompetence }: { firstCompetence: string }) {
               <tbody>
                 {shown.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="muted">
+                    <td colSpan={7} className="muted">
                       Nenhuma tarefa encontrada.
                     </td>
                   </tr>
@@ -2492,10 +2519,41 @@ function CatalogSection({ firstCompetence }: { firstCompetence: string }) {
                     <Fragment key={template.id}>
                       {newPhase && (
                         <tr className="catalog-phase">
-                          <td colSpan={6}>{PHASE_TITLES[template.phase] ?? `Etapa ${template.phase}`}</td>
+                          <td colSpan={7}>{PHASE_TITLES[template.phase] ?? `Etapa ${template.phase}`}</td>
                         </tr>
                       )}
-                      <tr className={active ? undefined : 'row-inactive'}>
+                      <tr
+                        className={
+                          [
+                            active ? '' : 'row-inactive',
+                            dragged?.id === template.id ? 'row-dragging' : '',
+                            dropTarget === template.id && canDrop(template) ? dropSide(template) : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ') || undefined
+                        }
+                        draggable
+                        onDragStart={(event) => {
+                          event.dataTransfer.effectAllowed = 'move'
+                          event.dataTransfer.setData('text/plain', template.name)
+                          setDragged(template)
+                        }}
+                        onDragOver={(event) => {
+                          if (!canDrop(template)) return
+                          event.preventDefault()
+                          event.dataTransfer.dropEffect = 'move'
+                          if (dropTarget !== template.id) setDropTarget(template.id)
+                        }}
+                        onDrop={(event) => {
+                          event.preventDefault()
+                          if (dragged && canDrop(template)) void place(dragged, template)
+                          endDrag()
+                        }}
+                        onDragEnd={endDrag}
+                      >
+                        <td className="drag-cell" title="Arraste para mudar a ordem dentro da etapa">
+                          <GripIcon />
+                        </td>
                         <td title={template.description ?? undefined}>{template.name}</td>
                         <td>{whenLabel(template)}</td>
                         <td>{template.appliesToAll ? 'Todas' : template.companyIds.map(companyName).join(', ')}</td>

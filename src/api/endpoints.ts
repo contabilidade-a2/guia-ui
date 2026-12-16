@@ -224,6 +224,9 @@ export const closingApi = {
   deleteTaskTemplate: (id: number) => request<void>('DELETE', `/api/closing/task-templates/${id}`),
   moveTaskTemplate: (id: number, up: boolean) =>
     request<TaskTemplate[]>('POST', `/api/closing/task-templates/${id}/move`, { up }),
+  /** Straight to a position inside the phase (from 0), as dragged on screen. */
+  placeTaskTemplate: (id: number, position: number) =>
+    request<TaskTemplate[]>('POST', `/api/closing/task-templates/${id}/move`, { position }),
   setTaskCompanies: (id: number, appliesToAll: boolean, companyIds: number[]) =>
     request<TaskTemplate>('PUT', `/api/closing/task-templates/${id}/companies`, { appliesToAll, companyIds }),
   setPhaseDependency: (mode: PhaseDependency) => request<void>('PUT', '/api/closing/phase-dependency', { mode }),

@@ -2271,6 +2271,30 @@ td.nowrap {
   white-space: nowrap;
 }
 
+/* Dragging a task inside its phase: a grab handle, the dragged row faded and a line where it will land. */
+.catalog-table .drag-cell {
+  width: 2rem;
+  padding-right: 0;
+  color: var(--muted);
+  cursor: grab;
+}
+
+.catalog-table tr[draggable] {
+  cursor: grab;
+}
+
+.catalog-table tr.row-dragging td {
+  opacity: 0.45;
+}
+
+.catalog-table tr.drop-before td {
+  box-shadow: inset 0 2px 0 var(--primary);
+}
+
+.catalog-table tr.drop-after td {
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
 /* A deactivated task stays in the list, faded. */
 .row-inactive td:not(.row-actions) {
   color: var(--muted);
