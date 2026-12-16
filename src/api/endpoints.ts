@@ -1,6 +1,8 @@
 import { firstDayOfMonth, lastDayOfMonth } from '../lib/format'
 import { request } from './client'
 import type {
+  RecalculationFilters,
+  RecalculationReport,
   BankHolder,
   Overview,
   DayDetail,
@@ -225,4 +227,19 @@ export const closingApi = {
   setTaskCompanies: (id: number, appliesToAll: boolean, companyIds: number[]) =>
     request<TaskTemplate>('PUT', `/api/closing/task-templates/${id}/companies`, { appliesToAll, companyIds }),
   setPhaseDependency: (mode: PhaseDependency) => request<void>('PUT', '/api/closing/phase-dependency', { mode }),
+}
+
+export const recalculationsApi = {
+  /** Period by competence (yyyy-MM); empty from/to = January to the current month. */
+  report: (filters: RecalculationFilters) => {
+    const params = new URLSearchParams()
+    if (filters.from && filters.to) {
+      params.set('competenceFrom', filters.from)
+      params.set('competenceTo', filters.to)
+    }
+    if (filters.companyId) params.set('companyId', filters.companyId)
+    if (filters.situation) params.set('situation', filters.situation)
+    if (filters.origin) params.set('origin', filters.origin)
+    return request<RecalculationReport>('GET', `/api/recalculations?${params}`)
+  },
 }

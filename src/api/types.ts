@@ -566,3 +566,62 @@ export interface Overview {
   upToDate: number
   companies: OverviewCompany[]
 }
+
+// ---------- Recálculos (interest and fines of recalculated installment slips; administrator only for now) ----------
+
+export type RecalculationSituation = 'PAID' | 'OPEN' | 'CANCELED' | 'DELETED'
+
+export interface RecalculationItem {
+  id: number
+  companyId: number
+  companyName: string
+  companyCnpj: string | null
+  subject: string
+  origin: InstallmentOrigin | null
+  /** yyyy-MM */
+  competence: string
+  originalSlipId: number
+  /** Null when the latest slip was deleted. */
+  currentSlipId: number | null
+  originalAmount: number
+  originalDueDate: string
+  recalculatedAmount: number | null
+  recalculatedDueDate: string | null
+  days: number | null
+  charges: number | null
+  percent: number | null
+  times: number
+  situation: RecalculationSituation
+  paymentDate: string | null
+  negative: boolean
+  counted: boolean
+}
+
+export interface RecalculationCompanyTotal {
+  companyId: number
+  companyName: string
+  count: number
+  originalAmount: number
+  recalculatedAmount: number
+  charges: number
+  percent: number | null
+}
+
+export interface RecalculationReport {
+  from: string
+  to: string
+  paidCharges: number
+  openCharges: number
+  count: number
+  percent: number | null
+  companies: RecalculationCompanyTotal[]
+  items: RecalculationItem[]
+}
+
+export interface RecalculationFilters {
+  from: string
+  to: string
+  companyId: string
+  situation: RecalculationSituation | ''
+  origin: InstallmentOrigin | ''
+}

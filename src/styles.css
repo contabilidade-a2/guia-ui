@@ -3137,3 +3137,58 @@ button.overview-cell:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* Recálculos (interest and fines of recalculated installment slips; administrator only, 16/12/2026). */
+.recalc-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.recalc-table td.strong {
+  font-weight: 700;
+}
+
+.recalc-table tfoot td {
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+}
+
+.recalc-table .recalc-dates {
+  white-space: nowrap;
+}
+
+.recalc-times {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.recalc-negative {
+  display: table;
+  margin-top: 0.3rem;
+}
+
+.recalc-table + .section-title,
+.table-wrapper + .section-title {
+  margin-top: 1.6rem;
+}
+
+.recalc-table .badge {
+  white-space: nowrap;
+}
+
+/* A row that does not count in the totals: a lower value, or the latest slip canceled or deleted. */
+.recalc-row-off td {
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  .recalc-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .recalc-tiles {
+    grid-template-columns: 1fr;
+  }
+}

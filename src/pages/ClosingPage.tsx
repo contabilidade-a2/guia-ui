@@ -1379,7 +1379,7 @@ function HolderFilterFields({ filter, banks, onChange, fields = ['holder', 'bank
   )
 }
 
-interface FilterChip {
+export interface FilterChip {
   label: string
   clear: () => void
 }
@@ -1400,7 +1400,7 @@ function holderFilterChips(
  * "Filtros avançados", as in the slip list (principle set by the user on 25/11/2026: only the main filters in sight,
  * the rest behind this button, so a screen stays functional and clean). Highlighted while closed with a filter in use.
  */
-function AdvancedToggle({ open, inUse, onToggle }: { open: boolean; inUse: boolean; onToggle: () => void }) {
+export function AdvancedToggle({ open, inUse, onToggle }: { open: boolean; inUse: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
@@ -1424,7 +1424,7 @@ interface FilterRowProps {
 }
 
 /** Under the main filters: the advanced ones in use (while the panel is closed) and "Limpar filtros". */
-function FilterRow({ chips, showChips, onOpen, onClear }: FilterRowProps) {
+export function FilterRow({ chips, showChips, onOpen, onClear }: FilterRowProps) {
   if ((!showChips || chips.length === 0) && !onClear) return null
   return (
     <div className="filter-row">
