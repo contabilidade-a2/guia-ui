@@ -3167,8 +3167,7 @@ button.overview-cell:hover {
   margin-top: 0.3rem;
 }
 
-.recalc-table + .section-title,
-.table-wrapper + .section-title {
+.recalc-detail {
   margin-top: 1.6rem;
 }
 

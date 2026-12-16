@@ -47,7 +47,7 @@ function menuGroups(access: MenuAccess): MenuGroup[] {
         { label: 'Guias', to: '/slips' },
         ...(canManageInstallmentPlans ? [{ label: 'Parcelamentos', to: '/installment-plans' }] : []),
         // Interest and fines of recalculations: administrator only while it is tested (16/12/2026).
-        ...(isAdmin ? [{ label: 'Recálculos', to: '/recalculations' }] : []),
+        ...(isAdmin ? [{ label: 'Controle de recálculo', to: '/recalculations' }] : []),
       ],
     },
     // Acompanhamento and Controle contábil are links only for whoever may use them (the administrator, and Accounting

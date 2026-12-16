@@ -15,8 +15,8 @@ import { useLoad } from '../lib/useLoad'
 import { AdvancedToggle, FilterRow } from './ClosingPage'
 import type { FilterChip } from './ClosingPage'
 
-// Interest and fines of recalculated installment slips (asked on 16/12/2026): the charges are the latest slip's value
-// minus the first one's, by competence. Administrator only while it is tested.
+// Controle de recálculo: interest and fines of recalculated installment slips (asked on 16/12/2026). The charges are
+// the latest slip's value minus the first one's, by competence. Administrator only while it is tested.
 
 const SITUATION_LABELS: Record<RecalculationSituation, string> = {
   PAID: 'Pago',
@@ -145,7 +145,7 @@ export function RecalculationsPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Recálculos</h1>
+          <h1>Controle de recálculo</h1>
         </div>
         <div className="page-actions">
           <button
@@ -290,71 +290,77 @@ export function RecalculationsPage() {
             </table>
           </div>
 
-          <h2 className="section-title">Detalhe</h2>
-          <div className="card table-wrapper">
-            <table className="closing-table recalc-table">
-              <thead>
-                <tr>
-                  <SortableHeader label="Empresa" field="COMPANY" sort={sort} onSort={onSort} />
-                  <SortableHeader label="Parcelamento" field="SUBJECT" sort={sort} onSort={onSort} />
-                  <SortableHeader label="Comp." field="COMPETENCE" sort={sort} onSort={onSort} />
-                  <th>Vencimento</th>
-                  <SortableHeader label="Dias" field="DAYS" sort={sort} onSort={onSort} className="number" />
-                  <SortableHeader label="Valor original" field="ORIGINAL" sort={sort} onSort={onSort} className="number" />
-                  <SortableHeader label="Valor recalculado" field="RECALCULATED" sort={sort} onSort={onSort} className="number" />
-                  <SortableHeader label="Encargos" field="CHARGES" sort={sort} onSort={onSort} className="number" />
-                  <SortableHeader label="%" field="PERCENT" sort={sort} onSort={onSort} className="number" />
-                  <SortableHeader label="Situação" field="SITUATION" sort={sort} onSort={onSort} />
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id} className={item.counted ? undefined : 'recalc-row-off'}>
-                    <td title={item.companyCnpj ?? undefined}>{item.companyName}</td>
-                    <td>
-                      {item.currentSlipId !== null ? (
-                        <Link to={`/slips/${item.currentSlipId}`} title="Abrir a guia recalculada">
-                          {item.subject}
-                        </Link>
-                      ) : (
-                        item.subject
-                      )}
-                      <span className="recalc-times">
-                        {item.times > 1 ? `${item.times} recálculos · ` : ''}
-                        <Link to={`/slips/${item.originalSlipId}`}>guia original</Link>
-                      </span>
-                    </td>
-                    <td>{monthLabel(item.competence)}</td>
-                    <td className="recalc-dates">
-                      {formatDate(item.originalDueDate)}
-                      {item.recalculatedDueDate && <span className="recalc-times">→ {formatDate(item.recalculatedDueDate)}</span>}
-                    </td>
-                    <td className="number">{item.days ?? '—'}</td>
-                    <td className="number">{formatMoney(item.originalAmount)}</td>
-                    <td className="number">{item.recalculatedAmount === null ? '—' : formatMoney(item.recalculatedAmount)}</td>
-                    <td className="number strong">{item.charges === null ? '—' : formatMoney(item.charges)}</td>
-                    <td className="number">{percentLabel(item.percent)}</td>
-                    <td>
-                      <span
-                        className={`badge ${SITUATION_BADGES[item.situation]}`}
-                        title={item.paymentDate ? `Paga em ${formatDate(item.paymentDate)}` : undefined}
-                      >
-                        {SITUATION_LABELS[item.situation]}
-                      </span>
-                      {item.negative && <span className="badge badge-overdue recalc-negative">Diferença negativa</span>}
-                    </td>
-                  </tr>
-                ))}
-                {items.length === 0 && (
+          {/* Closed when the screen opens; a click on the title shows the recalculations one by one (16/12/2026). */}
+          <details className="history-toggle recalc-detail">
+            <summary>
+              <span className="section-title">Detalhe</span>
+              <span className="muted"> · {items.length}</span>
+            </summary>
+            <div className="card table-wrapper">
+              <table className="closing-table recalc-table">
+                <thead>
                   <tr>
-                    <td colSpan={10} className="muted empty-row">
-                      Nenhum recálculo no período.
-                    </td>
+                    <SortableHeader label="Empresa" field="COMPANY" sort={sort} onSort={onSort} />
+                    <SortableHeader label="Parcelamento" field="SUBJECT" sort={sort} onSort={onSort} />
+                    <SortableHeader label="Comp." field="COMPETENCE" sort={sort} onSort={onSort} />
+                    <th>Vencimento</th>
+                    <SortableHeader label="Dias" field="DAYS" sort={sort} onSort={onSort} className="number" />
+                    <SortableHeader label="Valor original" field="ORIGINAL" sort={sort} onSort={onSort} className="number" />
+                    <SortableHeader label="Valor recalculado" field="RECALCULATED" sort={sort} onSort={onSort} className="number" />
+                    <SortableHeader label="Encargos" field="CHARGES" sort={sort} onSort={onSort} className="number" />
+                    <SortableHeader label="%" field="PERCENT" sort={sort} onSort={onSort} className="number" />
+                    <SortableHeader label="Situação" field="SITUATION" sort={sort} onSort={onSort} />
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {items.map((item) => (
+                    <tr key={item.id} className={item.counted ? undefined : 'recalc-row-off'}>
+                      <td title={item.companyCnpj ?? undefined}>{item.companyName}</td>
+                      <td>
+                        {item.currentSlipId !== null ? (
+                          <Link to={`/slips/${item.currentSlipId}`} title="Abrir a guia recalculada">
+                            {item.subject}
+                          </Link>
+                        ) : (
+                          item.subject
+                        )}
+                        <span className="recalc-times">
+                          {item.times > 1 ? `${item.times} recálculos · ` : ''}
+                          <Link to={`/slips/${item.originalSlipId}`}>guia original</Link>
+                        </span>
+                      </td>
+                      <td>{monthLabel(item.competence)}</td>
+                      <td className="recalc-dates">
+                        {formatDate(item.originalDueDate)}
+                        {item.recalculatedDueDate && <span className="recalc-times">→ {formatDate(item.recalculatedDueDate)}</span>}
+                      </td>
+                      <td className="number">{item.days ?? '—'}</td>
+                      <td className="number">{formatMoney(item.originalAmount)}</td>
+                      <td className="number">{item.recalculatedAmount === null ? '—' : formatMoney(item.recalculatedAmount)}</td>
+                      <td className="number strong">{item.charges === null ? '—' : formatMoney(item.charges)}</td>
+                      <td className="number">{percentLabel(item.percent)}</td>
+                      <td>
+                        <span
+                          className={`badge ${SITUATION_BADGES[item.situation]}`}
+                          title={item.paymentDate ? `Paga em ${formatDate(item.paymentDate)}` : undefined}
+                        >
+                          {SITUATION_LABELS[item.situation]}
+                        </span>
+                        {item.negative && <span className="badge badge-overdue recalc-negative">Diferença negativa</span>}
+                      </td>
+                    </tr>
+                  ))}
+                  {items.length === 0 && (
+                    <tr>
+                      <td colSpan={10} className="muted empty-row">
+                        Nenhum recálculo no período.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </>
       )}
     </>
