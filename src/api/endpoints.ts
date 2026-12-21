@@ -138,7 +138,8 @@ export const slipsApi = {
   create: (input: SlipInput) => request<SlipDetail>('POST', '/api/slips', input),
   update: (id: number, input: SlipInput) => request<SlipDetail>('PUT', `/api/slips/${id}`, input),
   remove: (id: number) => request<void>('DELETE', `/api/slips/${id}`),
-  registerOpening: (id: number) => request<void>('POST', `/api/slips/${id}/openings`),
+  // Repeats are safe: the server keeps one opening per user per day.
+  registerOpening: (id: number) => request<void>('POST', `/api/slips/${id}/openings`, undefined, { idempotent: true }),
   registerPayment: (id: number, receiptUrl: string, paymentDate: string) =>
     request<SlipDetail>('POST', `/api/slips/${id}/payment`, { receiptUrl, paymentDate }),
   removePayment: (id: number) => request<SlipDetail>('DELETE', `/api/slips/${id}/payment`),

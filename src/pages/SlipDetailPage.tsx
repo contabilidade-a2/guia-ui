@@ -43,8 +43,18 @@ function SlipDetailView({ slipId }: { slipId: number }) {
         const detail = await slipsApi.get(slipId)
         if (!active) return
         setSlip(detail)
-        // Recorded once per opening of this screen; the server keeps one per user per day.
+      } catch (caught) {
+        if (active) setError(errorMessage(caught))
+        return
+      }
+      // Recorded once per opening of this screen; the server keeps one per user per day. A failure here is shown,
+      // because the opening is what confirms the slip was seen, but it doesn't keep the history from loading.
+      try {
         await slipsApi.registerOpening(slipId)
+      } catch (caught) {
+        if (active) setError(`Não foi possível registrar a abertura da guia. ${errorMessage(caught)}`)
+      }
+      try {
         const entries = await slipsApi.history(slipId)
         if (active) setHistory(entries)
       } catch (caught) {

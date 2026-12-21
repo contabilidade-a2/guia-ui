@@ -109,12 +109,14 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   }
 }
 
-export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** `idempotent`: a write the server applies at most once however many times it arrives, so it can always be repeated. */
+export async function request<T>(method: string, path: string, body?: unknown, options: { idempotent?: boolean } = {}): Promise<T> {
   if (path !== USAGE_WAITS_PATH) reportPendingWait()
 
   // A write is only repeated while the back-end hasn't answered anything yet (it is asleep, so nothing got there).
-  // Later on, a write that failed may have been applied, and sending it again could duplicate it.
-  const retriable = method === 'GET' || !serverAnswered
+  // Later on, a write that failed may have been applied, and sending it again could duplicate it, unless the server
+  // ignores repeats (such as the opening of a slip, kept once per user per day).
+  const retriable = method === 'GET' || options.idempotent === true || !serverAnswered
   const startedAt = performance.now()
   let attempts = 0
   let noticed = false

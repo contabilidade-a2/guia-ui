@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { calendarApi } from '../api/endpoints'
+import { calendarApi, slipsApi } from '../api/endpoints'
 import type { CalendarDay, SlipTypeGroup } from '../api/types'
 import { ChristmasHoliday } from '../components/ChristmasHoliday'
 import { SantaFlyover } from '../components/SantaFlyover'
@@ -197,7 +197,13 @@ export function CalendarPage() {
                     </div>
                     <div className="day-slip-links">
                       {slip.fileUrl ? (
-                        <a href={slip.fileUrl} target="_blank" rel="noreferrer">
+                        <a
+                          href={slip.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          // Opening the slip's PDF from here counts as opening the slip, as on its own page.
+                          onClick={() => void slipsApi.registerOpening(slip.id).catch(() => undefined)}
+                        >
                           Ver guia
                         </a>
                       ) : (
