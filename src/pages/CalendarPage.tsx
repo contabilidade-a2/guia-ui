@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { calendarApi } from '../api/endpoints'
 import type { CalendarDay, SlipTypeGroup } from '../api/types'
 import { ChristmasHoliday } from '../components/ChristmasHoliday'
+import { SantaFlyover } from '../components/SantaFlyover'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 import { ErrorBanner, Loading, SlipStatusBadge } from '../components/ui'
 import {
@@ -71,6 +72,7 @@ export function CalendarPage() {
 
   return (
     <>
+      <SantaFlyover />
       <div className="page-header">
         <div className="title-line">
           <h1>

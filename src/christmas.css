@@ -292,3 +292,174 @@
     order: 2;
   }
 }
+
+/*
+ * Santa's sleigh crossing the top of the calendar once per session (SantaFlyover; asked by the user on 21/12/2026).
+ * It flies straight (the wavy flight was tried and left out: too long on screen). It never takes a click: pointer-events none, and it leaves the page when the flight ends.
+ */
+.santa-flyover {
+  position: fixed;
+  top: 78px;
+  left: 0;
+  width: 100vw;
+  height: 170px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.santa-track {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  animation: santa-fly 9s linear 0.6s both;
+}
+
+.santa-track svg {
+  filter: drop-shadow(0 8px 6px rgba(60, 30, 10, 0.22));
+}
+
+.santa-bob {
+  animation: santa-bob 1.4s ease-in-out infinite alternate;
+}
+
+.santa-far {
+  filter: brightness(0.7);
+}
+
+.santa-hoof {
+  fill: none;
+  stroke: #3b2414;
+  stroke-width: 4.8;
+  stroke-linecap: round;
+  stroke-dasharray: 0 84 16;
+}
+
+.santa-wire {
+  fill: none;
+  stroke: #1f3d2a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.santa-socket {
+  fill: #2f4f3a;
+}
+
+.santa-antler {
+  fill: none;
+  stroke: #4a2c17;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.santa-leg {
+  fill: none;
+  stroke: #b18556;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.santa-rein {
+  fill: none;
+  stroke: #c9a227;
+  stroke-width: 1.6;
+}
+
+.santa-arm {
+  fill: none;
+  stroke: #b8231b;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.santa-runner {
+  fill: none;
+  stroke: url(#santa-gold);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.santa-rope {
+  fill: none;
+  stroke: #c9a227;
+  stroke-width: 2;
+}
+
+.santa-banner {
+  fill: url(#santa-cloth);
+  stroke: #c9a227;
+  stroke-width: 2;
+}
+
+.santa-banner-text {
+  /* The system's own font and weight (Manrope 700, the one loaded in index.html), asked on 21/12/2026. */
+  fill: #b3261e;
+  font: 700 21px 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.santa-bulb {
+  animation: santa-bulb-twinkle 0.9s ease-in-out infinite alternate;
+}
+
+.santa-nose {
+  animation: santa-glow 0.8s ease-in-out infinite alternate;
+}
+
+.santa-sparkles circle {
+  fill: #f5c542;
+  animation: santa-twinkle 0.7s ease-in-out infinite alternate;
+}
+
+.santa-sparkles circle:nth-child(2n) {
+  animation-delay: -0.35s;
+}
+
+@keyframes santa-fly {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-640px);
+  }
+}
+
+@keyframes santa-bob {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes santa-glow {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes santa-bulb-twinkle {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes santa-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 720px) {
+  .santa-flyover {
+    top: 110px;
+  }
+
+  .santa-track svg {
+    width: 420px;
+    height: 95px;
+  }
+}
