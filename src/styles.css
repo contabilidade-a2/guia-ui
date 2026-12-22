@@ -2616,6 +2616,12 @@ td.nowrap {
 }
 
 /* "Desde MM/AAAA" on a pending item carried from an earlier month (asked on 14/12/2026). */
+.balance-carried {
+  font-size: 0.72rem;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
 .pending-since {
   margin-left: 0.5rem;
   vertical-align: middle;

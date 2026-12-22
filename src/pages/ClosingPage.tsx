@@ -1955,10 +1955,18 @@ function BalanceLine({ row, onSave }: { row: HolderBalance; onSave: (row: Holder
       <td>
         <span
           className={`badge ${BALANCE_STATUS_BADGES[row.status]}`}
-          title={row.updatedBy && row.updatedAt ? `Alterado por ${row.updatedBy} em ${formatDateTime(row.updatedAt)}` : undefined}
+          title={
+            row.carriedFrom
+              ? `Trazido de ${formatMonth(row.carriedFrom)}, marcado sem movimento`
+              : row.updatedBy && row.updatedAt
+                ? `Alterado por ${row.updatedBy} em ${formatDateTime(row.updatedAt)}`
+                : undefined
+          }
         >
           {BALANCE_STATUS_LABELS[row.status]}
         </span>
+        {/* Carried over from a month without movement (asked on 22/12/2026). */}
+        {row.carriedFrom && <div className="muted balance-carried">desde {formatMonth(row.carriedFrom)}</div>}
       </td>
       <td>
         <input

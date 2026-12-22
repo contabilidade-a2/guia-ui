@@ -365,6 +365,8 @@ export interface HolderBalance {
   note: string | null
   updatedBy: string | null
   updatedAt: string | null
+  /** Not saved in this month: carried over from this month (`yyyy-MM`), marked "sem movimento". */
+  carriedFrom: string | null
 }
 
 export interface HolderBalanceInput {
