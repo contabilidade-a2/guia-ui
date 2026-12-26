@@ -5,6 +5,7 @@ import { ROLE_LABELS } from '../lib/format'
 import { currentTheme, saveTheme } from '../lib/theme'
 import type { Theme } from '../lib/theme'
 import { ChristmasLights } from './ChristmasLights'
+import { NewYearLights } from './NewYearLights'
 import { BrandIcon } from './icons'
 
 /** `Maria da Silva` → `MS`: first and last name. */
@@ -171,6 +172,7 @@ export function Layout() {
         </div>
       </header>
       <ChristmasLights />
+      <NewYearLights />
       <main className="content">
         <Outlet />
       </main>

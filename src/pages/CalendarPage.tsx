@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { calendarApi, slipsApi } from '../api/endpoints'
 import type { CalendarDay, SlipTypeGroup } from '../api/types'
-import { ChristmasHoliday } from '../components/ChristmasHoliday'
+import { ChristmasHoliday, NewYearHoliday } from '../components/ChristmasHoliday'
+import { FireworksShow } from '../components/FireworksShow'
 import { SantaFlyover } from '../components/SantaFlyover'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 import { ErrorBanner, Loading, SlipStatusBadge } from '../components/ui'
@@ -73,6 +74,7 @@ export function CalendarPage() {
   return (
     <>
       <SantaFlyover />
+      <FireworksShow />
       <div className="page-header">
         <div className="title-line">
           <h1>
@@ -147,6 +149,8 @@ export function CalendarPage() {
                 >
                   <span className="calendar-day-number">{index + 1}</span>
                   {month === 12 && index + 1 === 25 && <ChristmasHoliday />}
+                  {month === 12 && index + 1 === 31 && <NewYearHoliday label="Réveillon" />}
+                  {month === 1 && index + 1 === 1 && <NewYearHoliday label="Ano Novo" />}
                   {info && (
                     <span className="calendar-badges">
                       {badges(info).map((badge) => (

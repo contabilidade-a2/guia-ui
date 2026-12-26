@@ -1,0 +1,283 @@
+/*
+ * New Year look, worn from January 1st to 8th (lib/season.ts sets data-season on <html>; asked on
+ * 26/12/2026). Everything here is scoped to that attribute, so the regular style in styles.css is untouched and comes
+ * back by itself on January 9th. Light theme: white with midnight blue and gold. Dark theme: New Year's Eve night.
+ */
+
+.newyear-only {
+  display: none;
+}
+
+:root[data-season='newyear'][data-theme='light'] {
+  --bg: #f8f8f5;
+  --surface: #ffffff;
+  --surface-muted: #f1f2f0;
+  --border: #e2e3df;
+  --border-soft: #eeefeb;
+  --control-border: #d3d5cf;
+  --control-bg: #ffffff;
+  --primary: #1f3d7a;
+  --primary-hover: #172f60;
+  --primary-dark: #172f60;
+  --primary-text: #1f3d7a;
+  --primary-soft: #eaf0fa;
+  --on-primary: #ffffff;
+  --hover-bg: #f4f6fb;
+  --topbar-bg: #ffffff;
+  --topbar-text: #18181b;
+  --avatar-bg: #1f3d7a;
+  --avatar-fg: #ffffff;
+  --deco: #c9a227;
+  --wire: #8c8576;
+  --holiday: #8a6a0f;
+  --brand-icon: url('./assets/newyear/star.svg');
+  --title-icon: url('./assets/newyear/rocket.svg');
+}
+
+:root[data-season='newyear'][data-theme='dark'] {
+  --bg: #0b1022;
+  --surface: #121935;
+  --surface-muted: #19223f;
+  --border: #243055;
+  --border-soft: #1d284a;
+  --control-border: #33427a;
+  --control-bg: #141c3a;
+  --text: #f4f2ea;
+  --text-soft: #dbdfea;
+  --muted: #b9c1d8;
+  --subtle: #95a0c0;
+  --primary: #e2b84b;
+  --primary-hover: #f0cb6a;
+  --primary-dark: #f5d886;
+  --primary-text: #e8c25e;
+  --primary-soft: #2a3152;
+  --on-primary: #0b1022;
+  --neutral-soft: #222b4a;
+  --placeholder: #7f89a8;
+  --hover-bg: #182246;
+  --topbar-bg: #080c1b;
+  --topbar-text: #f4f2ea;
+  --avatar-bg: #e2b84b;
+  --avatar-fg: #0b1022;
+  --deco: #e2b84b;
+  --wire: #4a5578;
+  --holiday: #e2b84b;
+  --brand-icon: url('./assets/newyear/star.svg');
+  --title-icon: url('./assets/newyear/rocket.svg');
+}
+
+/* ---------- text over the accent: dark over the gold of the night theme ---------- */
+
+:root[data-season='newyear'] .button-primary,
+:root[data-season='newyear'] .button-primary:hover:not(:disabled),
+:root[data-season='newyear'] .segmented-strong button[aria-pressed='true'],
+:root[data-season='newyear'] .filters-toggle-open .filters-toggle-sign,
+:root[data-season='newyear'] .filters-toggle-active .filters-toggle-sign,
+:root[data-season='newyear'] .calendar-today .calendar-day-number {
+  color: var(--on-primary);
+}
+
+/* ---------- top bar: warm lights, logo, avatar ---------- */
+
+:root[data-season='newyear'] .topbar {
+  background: var(--topbar-bg);
+  border-bottom: 0;
+}
+
+:root[data-season='newyear'] .topbar .brand,
+:root[data-season='newyear'] .topbar .user-button {
+  color: var(--topbar-text);
+}
+
+:root[data-season='newyear'] .topbar .avatar {
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+}
+
+/* the drawing of the regular logo gives way to the star with sparkles, in the same box */
+:root[data-season='newyear'] .brand-icon {
+  background: var(--brand-icon) center / contain no-repeat;
+}
+
+:root[data-season='newyear'] .brand-icon > * {
+  display: none;
+}
+
+:root[data-season='newyear'] .newyear-lights {
+  display: block;
+  height: 30px;
+  overflow: hidden;
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.newyear-lights svg {
+  display: block;
+}
+
+.newyear-wire {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.4;
+}
+
+/* each bulb dims and comes back at its own pace (set inline), like a string of warm fairy lights */
+.newyear-bulb {
+  animation: newyear-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes newyear-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newyear-bulb {
+    animation: none;
+  }
+}
+
+/* ---------- titles ---------- */
+
+:root[data-season='newyear'] .page-header h1::after {
+  content: '';
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  margin-left: 0.6rem;
+  vertical-align: -0.2rem;
+  background: var(--title-icon) center / contain no-repeat;
+}
+
+/* ---------- calendar: "Réveillon" on the 31st and "Ano Novo" on the 1st ---------- */
+
+:root[data-season='newyear'] .calendar-cell {
+  position: relative;
+}
+
+:root[data-season='newyear'] .calendar-holiday {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--holiday);
+}
+
+@media (max-width: 760px) {
+  :root[data-season='newyear'] .calendar-holiday span {
+    display: none;
+  }
+}
+
+/* dark: the count badges glow like sparks */
+:root[data-season='newyear'][data-theme='dark'] .count-badge {
+  color: var(--on-primary);
+}
+
+:root[data-season='newyear'][data-theme='dark'] .count-badge.dot-overdue {
+  box-shadow: 0 0 7px var(--danger-strong);
+}
+
+:root[data-season='newyear'][data-theme='dark'] .count-badge.dot-pending {
+  box-shadow: 0 0 7px var(--pending-strong);
+}
+
+:root[data-season='newyear'][data-theme='dark'] .count-badge.dot-paid {
+  box-shadow: 0 0 7px var(--paid-strong);
+}
+
+/* ---------- New Year's Eve night scenery: stars, and the city with fireworks over it at the bottom ---------- */
+
+:root[data-season='newyear'][data-theme='dark'] body {
+  background:
+    url('./assets/newyear/skyline-fireworks.svg') center bottom / 1920px 220px repeat-x,
+    url('./assets/newyear/stars.svg') center top,
+    var(--bg);
+}
+
+:root[data-season='newyear'][data-theme='dark'] .content {
+  padding-bottom: 14rem;
+}
+
+/* ---------- "Feliz 2027!" next to the page buttons of the lists ---------- */
+
+:root[data-season='newyear'] .season-greeting.newyear-only {
+  display: inline-flex;
+}
+
+@media (max-width: 720px) {
+  :root[data-season='newyear'] .pagination .muted {
+    flex: 1 1 auto;
+    flex-basis: auto;
+  }
+
+  :root[data-season='newyear'] .pagination::after {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  :root[data-season='newyear'] .pagination > :not(.muted):not(.season-greeting) {
+    order: 2;
+  }
+}
+
+/*
+ * Fireworks show over the top of the calendar, once per session (FireworksShow; asked on 26/12/2026). A night sky
+ * fades in, the shells are drawn on a canvas, the greeting is written in sparks and the sky fades out. It never takes
+ * a click: pointer-events none, and it leaves the page when the show ends.
+ */
+.fireworks-show {
+  position: fixed;
+  top: 78px;
+  left: 0;
+  width: 100vw;
+  height: 330px;
+  pointer-events: none;
+  z-index: 40;
+  background:
+    url('./assets/newyear/skyline.svg') center bottom / 1920px 120px repeat-x,
+    linear-gradient(#050817, #0d1533 70%, #141d42);
+  -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  mask-image: linear-gradient(#000 82%, transparent);
+  animation: fireworks-sky 6.6s ease-in-out both;
+}
+
+.fireworks-show canvas {
+  display: block;
+  width: 100%;
+  height: calc(100% - 40px);
+}
+
+@keyframes fireworks-sky {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .fireworks-show {
+    top: 110px;
+    height: 260px;
+  }
+}
+
+/* each season shows only its own marks and greeting (the shared classes above would show the other's too) */
+:root:not([data-season='newyear']) .newyear-only,
+:root:not([data-season='christmas']) .christmas-only {
+  display: none !important;
+}

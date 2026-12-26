@@ -16,10 +16,11 @@
         }
         document.documentElement.dataset.theme = theme
       } catch (e) {}
-      // Same for the Christmas look, every December in Brazil (src/lib/season.ts).
+      // Same for the seasonal looks, in Brazil (src/lib/season.ts): Christmas all December, New Year from 1 to 8 January.
       try {
         var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
         if (today.slice(5, 7) === '12') document.documentElement.dataset.season = 'christmas'
+        else if (today.slice(5, 10) <= '01-08') document.documentElement.dataset.season = 'newyear'
       } catch (e) {}
     </script>
     <title>Sistema Contábil</title>
