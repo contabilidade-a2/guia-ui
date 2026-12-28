@@ -1,6 +1,14 @@
 import { firstDayOfMonth, lastDayOfMonth } from '../lib/format'
 import { request } from './client'
 import type {
+  ChartAccount,
+  ChartAccountInput,
+  CsvFile,
+  RegistryColumn,
+  RegistryImportReport,
+  RegistrySummary,
+  Supplier,
+  SupplierInput,
   FinanceHolder,
   FinanceHolderInput,
   FinanceParticipantInput,
@@ -278,4 +286,38 @@ export const financeApi = {
   /** Zero removes the opening balance. */
   saveOpeningBalance: (holderId: number, participantId: number, amount: number) =>
     request<OpeningBalance>('PUT', '/api/finance/opening-balances', { holderId, participantId, amount }),
+}
+
+const query = (params: Record<string, string | number | null | undefined>) => {
+  const search = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => value !== null && value !== undefined && value !== '' && search.set(key, String(value)))
+  const text = search.toString()
+  return text ? `?${text}` : ''
+}
+
+/** Depara and suppliers as registers (administrator only). */
+export const registersApi = {
+  summary: () => request<RegistrySummary>('GET', '/api/registers/summary'),
+  saveColumns: (companyIds: number[]) => request<RegistryColumn[]>('PUT', '/api/registers/columns', { companyIds }),
+  chartAccounts: (filters: { text?: string; pendingFor?: number | null; page: number; size: number }) =>
+    request<Page<ChartAccount>>('GET', `/api/registers/chart-accounts${query(filters)}`),
+  createChartAccount: (input: ChartAccountInput) => request<ChartAccount>('POST', '/api/registers/chart-accounts', input),
+  updateChartAccount: (id: number, input: ChartAccountInput) => request<ChartAccount>('PUT', `/api/registers/chart-accounts/${id}`, input),
+  /** "0" = desconsiderar; empty removes the code. */
+  saveMapping: (id: number, companyId: number, value: string) =>
+    request<ChartAccount>('PUT', `/api/registers/chart-accounts/${id}/mappings/${companyId}`, { value }),
+  deleteChartAccount: (id: number) => request<void>('DELETE', `/api/registers/chart-accounts/${id}`),
+  importChartAccounts: (csv: string, columns: Record<string, number>) =>
+    request<RegistryImportReport>('POST', '/api/registers/chart-accounts/import', { csv, columns }),
+  exportChartAccounts: () => request<CsvFile>('GET', '/api/registers/chart-accounts/export'),
+  suppliers: (filters: { text?: string; cnpj?: string; companyCode?: string; withoutAccountFor?: number | null; page: number; size: number }) =>
+    request<Page<Supplier>>('GET', `/api/registers/suppliers${query(filters)}`),
+  createSupplier: (input: SupplierInput) => request<Supplier>('POST', '/api/registers/suppliers', input),
+  updateSupplier: (id: number, input: SupplierInput) => request<Supplier>('PUT', `/api/registers/suppliers/${id}`, input),
+  saveSupplierAccount: (id: number, companyId: number, value: string) =>
+    request<Supplier>('PUT', `/api/registers/suppliers/${id}/accounts/${companyId}`, { value }),
+  deleteSupplier: (id: number) => request<void>('DELETE', `/api/registers/suppliers/${id}`),
+  importSuppliers: (csv: string, columns: Record<string, number>) =>
+    request<RegistryImportReport>('POST', '/api/registers/suppliers/import', { csv, columns }),
+  exportSuppliers: () => request<CsvFile>('GET', '/api/registers/suppliers/export'),
 }

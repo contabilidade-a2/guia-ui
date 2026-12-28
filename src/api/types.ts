@@ -700,3 +700,80 @@ export interface FinanceSetup {
   rules: StatementRule[]
   openingBalances: OpeningBalance[]
 }
+
+// ---------- Depara and suppliers (Controle Financeira phase 2, 28/12/2026; administrator only) ----------
+
+/** A company with a column in the Depara and in the suppliers. */
+export interface RegistryColumn {
+  companyId: number
+  companyName: string
+  shortName: string
+}
+
+export interface RegistrySummary {
+  columns: RegistryColumn[]
+  chartAccounts: number
+  suppliers: number
+  /** Accounts without a Domínio code, by company id (as text keys in JSON). */
+  pendingByCompany: Record<string, number>
+}
+
+export interface ChartAccount {
+  id: number
+  sourceCode: string
+  ledgerAccount: string | null
+  description: string | null
+  level: number | null
+  accountType: string | null
+  resultType: string | null
+  /** `ignored` = the spreadsheet's "0" (desconsiderar). */
+  mappings: { companyId: number; domainCode: string | null; ignored: boolean }[]
+}
+
+export interface ChartAccountInput {
+  sourceCode: string
+  ledgerAccount: string | null
+  description: string | null
+  level: number | null
+  accountType: string | null
+  resultType: string | null
+}
+
+export interface Supplier {
+  id: number
+  companyCode: string
+  name: string
+  cnpj: string | null
+  accounts: { companyId: number; domainAccount: string }[]
+}
+
+export interface SupplierInput {
+  companyCode: string
+  name: string
+  cnpj: string | null
+}
+
+export interface RegistryConflict {
+  line: number
+  key: string
+  companyId: number | null
+  field: string
+  current: string
+  inFile: string
+}
+
+export interface RegistryImportReport {
+  lines: number
+  created: number
+  filled: number
+  unchanged: number
+  conflicts: RegistryConflict[]
+  totalConflicts: number
+  skipped: string[]
+  totalSkipped: number
+}
+
+export interface CsvFile {
+  fileName: string
+  content: string
+}

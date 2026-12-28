@@ -69,6 +69,8 @@ function menuGroups(access: MenuAccess): MenuGroup[] {
       items: [
         ...(canManageCompanies ? [{ label: 'Empresas', to: '/companies' }] : []),
         ...(isAdmin ? [{ label: 'Tipos de guia', to: '/slip-types' }, { label: 'Usuários', to: '/users' }] : []),
+        // Depara and suppliers (28/12/2026): shared by the Controle Financeira and the planned Importação contábil.
+        ...(isAdmin ? [{ label: 'Depara e fornecedores', to: '/registers' }] : []),
       ],
     },
     {

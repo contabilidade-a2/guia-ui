@@ -3236,3 +3236,19 @@ button.overview-cell:hover {
 .finance-override span { min-width: 36px; font-weight: 600; }
 .finance-override input { width: 110px; }
 .finance-opening .money-input { width: 120px; text-align: right; }
+
+/* ---------- Depara e fornecedores (28/12/2026) ---------- */
+.registry-actions { display: flex; gap: 8px; }
+.registry-filter-small { width: 160px; }
+.registry-filter-code { width: 110px; }
+.registry-table .row-actions { white-space: nowrap; }
+.registry-code { width: 72px; text-align: right; padding: 4px 8px; }
+.registry-description { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.registry-table td { vertical-align: middle; }
+.registry-map select { min-width: 180px; }
+.registry-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.registry-tile { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.registry-tile strong { font-size: 1.25rem; }
+.registers-page > .segmented { margin-bottom: 16px; }
+.registry-report { max-height: 320px; overflow: auto; }
+.registry-skipped { margin: 0; padding-left: 18px; font-size: 0.9em; }

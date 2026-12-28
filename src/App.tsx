@@ -7,6 +7,7 @@ import { CalendarPage } from './pages/CalendarPage'
 import { ClosingOverviewPage, ClosingPage } from './pages/ClosingPage'
 import { RecalculationsPage } from './pages/RecalculationsPage'
 import { FinancePage } from './pages/FinancePage'
+import { RegistersPage } from './pages/RegistersPage'
 import { CompaniesPage } from './pages/CompaniesPage'
 import { DeletedSlipsPage } from './pages/DeletedSlipsPage'
 import { InstallmentPlansPage } from './pages/InstallmentPlansPage'
@@ -96,6 +97,7 @@ export default function App() {
                   <Route path="/usage" element={<UsagePage />} />
                   <Route path="/recalculations" element={<RecalculationsPage />} />
                   <Route path="/finance" element={<FinancePage />} />
+                  <Route path="/registers" element={<RegistersPage />} />
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
