@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { todayIso } from '../lib/format'
-import { newYearOf, seasonOf } from '../lib/season'
+import { isFireworksTime, newYearOf } from '../lib/season'
 
 const SEEN_KEY = 'guias.fireworksSeen'
 /** Whole show, in seconds: fireworks, the finale, the "Feliz 2027!" written in sparks and the sky fading out. */
@@ -81,9 +81,9 @@ export function FireworksShow() {
   )
 }
 
-/** Once per browser session, only in the New Year season and never for who asked the system for less motion. */
+/** Once per browser session, only from January 1st to 8th and never for who asked the system for less motion. */
 function shouldShow(): boolean {
-  if (seasonOf(todayIso()) !== 'newyear') return false
+  if (!isFireworksTime(todayIso())) return false
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
   try {
     if (sessionStorage.getItem(SEEN_KEY)) return false

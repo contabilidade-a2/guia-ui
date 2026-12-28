@@ -1,5 +1,5 @@
 /*
- * New Year look, worn from January 1st to 8th (lib/season.ts sets data-season on <html>; asked on
+ * New Year look, worn from December 28th to January 8th (lib/season.ts sets data-season on <html>; asked on
  * 26/12/2026). Everything here is scoped to that attribute, so the regular style in styles.css is untouched and comes
  * back by itself on January 9th. Light theme: white with midnight blue and gold. Dark theme: New Year's Eve night.
  */

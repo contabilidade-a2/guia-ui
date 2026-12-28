@@ -16,11 +16,13 @@
         }
         document.documentElement.dataset.theme = theme
       } catch (e) {}
-      // Same for the seasonal looks, in Brazil (src/lib/season.ts): Christmas all December, New Year from 1 to 8 January.
+      // Same for the seasonal looks, in Brazil (src/lib/season.ts): Christmas from 1 to 27 December, New Year from
+      // 28 December to 8 January.
       try {
         var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
-        if (today.slice(5, 7) === '12') document.documentElement.dataset.season = 'christmas'
-        else if (today.slice(5, 10) <= '01-08') document.documentElement.dataset.season = 'newyear'
+        var monthDay = today.slice(5, 10)
+        if (monthDay >= '12-28' || monthDay <= '01-08') document.documentElement.dataset.season = 'newyear'
+        else if (today.slice(5, 7) === '12') document.documentElement.dataset.season = 'christmas'
       } catch (e) {}
     </script>
     <title>Sistema Contábil</title>
