@@ -3221,3 +3221,18 @@ button.overview-cell:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Controle Financeira (28/12/2026) ---------- */
+.finance-page .section-tabs,
+.finance-page > .segmented { margin-bottom: 16px; }
+.finance-toolbar { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.finance-toolbar-end { margin-left: auto; }
+.finance-account-input { width: 120px; }
+.nowrap-table th,
+.nowrap-table td { white-space: nowrap; }
+.finance-tag { margin-left: 8px; }
+.finance-overrides { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.finance-override { display: flex; align-items: center; gap: 6px; }
+.finance-override span { min-width: 36px; font-weight: 600; }
+.finance-override input { width: 110px; }
+.finance-opening .money-input { width: 120px; text-align: right; }

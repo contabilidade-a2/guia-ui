@@ -627,3 +627,76 @@ export interface RecalculationFilters {
   situation: RecalculationSituation | ''
   origin: InstallmentOrigin | ''
 }
+
+// ---------- Controle Financeira (28/12/2026; administrator only) ----------
+
+/** A company taking part in the control; the finance company itself has no intercompany accounts. */
+export interface FinanceParticipant {
+  id: number
+  companyId: number
+  companyName: string
+  /** Trade name when there is one, else the name. */
+  shortName: string
+  /** The company's "Cód. Domínio", used as Matriz/Filial in the import files. */
+  dominioCode: string | null
+  financeCompany: boolean
+  accountInFinance: string | null
+  financeAccount: string | null
+  active: boolean
+  /** The finance company's account in this company for one holder, when it differs from `financeAccount`. */
+  holderAccounts: { holderId: number; financeAccount: string }[]
+}
+
+export interface FinanceParticipantInput {
+  companyId: number
+  financeCompany: boolean
+  accountInFinance: string | null
+  financeAccount: string | null
+  active: boolean
+  holderAccounts: { holderId: number; financeAccount: string }[]
+}
+
+export interface FinanceHolder {
+  id: number
+  code: string
+  bank: string | null
+  /** The participant that owns the bank account ("detentora"). */
+  ownerParticipantId: number
+  cigamAccount: string | null
+  financeBankAccount: string
+  active: boolean
+}
+
+export type FinanceHolderInput = Omit<FinanceHolder, 'id'>
+
+export interface FinanceUnit {
+  code: string
+  name: string | null
+  /** Null: outside the control, goes to the default account. */
+  participantId: number | null
+}
+
+export interface StatementRule {
+  id: number
+  matchText: string
+  financeAccount: string
+  active: boolean
+}
+
+export interface OpeningBalance {
+  holderId: number
+  participantId: number
+  amount: number
+  updatedBy: string | null
+  updatedAt: string | null
+}
+
+export interface FinanceSetup {
+  firstCompetence: string
+  defaultAccount: string | null
+  participants: FinanceParticipant[]
+  holders: FinanceHolder[]
+  units: FinanceUnit[]
+  rules: StatementRule[]
+  openingBalances: OpeningBalance[]
+}

@@ -6,6 +6,7 @@ import { Loading, WakingNotice } from './components/ui'
 import { CalendarPage } from './pages/CalendarPage'
 import { ClosingOverviewPage, ClosingPage } from './pages/ClosingPage'
 import { RecalculationsPage } from './pages/RecalculationsPage'
+import { FinancePage } from './pages/FinancePage'
 import { CompaniesPage } from './pages/CompaniesPage'
 import { DeletedSlipsPage } from './pages/DeletedSlipsPage'
 import { InstallmentPlansPage } from './pages/InstallmentPlansPage'
@@ -94,6 +95,7 @@ export default function App() {
                   <Route path="/deleted-slips" element={<DeletedSlipsPage />} />
                   <Route path="/usage" element={<UsagePage />} />
                   <Route path="/recalculations" element={<RecalculationsPage />} />
+                  <Route path="/finance" element={<FinancePage />} />
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>

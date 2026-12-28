@@ -1,6 +1,13 @@
 import { firstDayOfMonth, lastDayOfMonth } from '../lib/format'
 import { request } from './client'
 import type {
+  FinanceHolder,
+  FinanceHolderInput,
+  FinanceParticipantInput,
+  FinanceSetup,
+  FinanceUnit,
+  OpeningBalance,
+  StatementRule,
   RecalculationFilters,
   RecalculationReport,
   BankHolder,
@@ -246,4 +253,29 @@ export const recalculationsApi = {
     if (filters.origin) params.set('origin', filters.origin)
     return request<RecalculationReport>('GET', `/api/recalculations?${params}`)
   },
+}
+
+/** Controle Financeira (administrator only). Phase 1: the registers, read in one call. */
+export const financeApi = {
+  setup: () => request<FinanceSetup>('GET', '/api/finance/setup'),
+  saveDefaultAccount: (account: string) => request<void>('PUT', '/api/finance/default-account', { account }),
+  createParticipant: (input: FinanceParticipantInput) => request<{ id: number }>('POST', '/api/finance/participants', input),
+  updateParticipant: (id: number, input: FinanceParticipantInput) =>
+    request<{ id: number }>('PUT', `/api/finance/participants/${id}`, input),
+  deleteParticipant: (id: number) => request<void>('DELETE', `/api/finance/participants/${id}`),
+  createHolder: (input: FinanceHolderInput) => request<FinanceHolder>('POST', '/api/finance/holders', input),
+  updateHolder: (id: number, input: FinanceHolderInput) => request<FinanceHolder>('PUT', `/api/finance/holders/${id}`, input),
+  deleteHolder: (id: number) => request<void>('DELETE', `/api/finance/holders/${id}`),
+  /** `code` with up to three digits; the server keeps it with three (`7` → `007`). */
+  saveUnit: (code: string, name: string | null, participantId: number | null) =>
+    request<FinanceUnit>('PUT', `/api/finance/units/${encodeURIComponent(code)}`, { name, participantId }),
+  deleteUnit: (code: string) => request<void>('DELETE', `/api/finance/units/${encodeURIComponent(code)}`),
+  createRule: (matchText: string, financeAccount: string, active: boolean) =>
+    request<StatementRule>('POST', '/api/finance/statement-rules', { matchText, financeAccount, active }),
+  updateRule: (id: number, matchText: string, financeAccount: string, active: boolean) =>
+    request<StatementRule>('PUT', `/api/finance/statement-rules/${id}`, { matchText, financeAccount, active }),
+  deleteRule: (id: number) => request<void>('DELETE', `/api/finance/statement-rules/${id}`),
+  /** Zero removes the opening balance. */
+  saveOpeningBalance: (holderId: number, participantId: number, amount: number) =>
+    request<OpeningBalance>('PUT', '/api/finance/opening-balances', { holderId, participantId, amount }),
 }

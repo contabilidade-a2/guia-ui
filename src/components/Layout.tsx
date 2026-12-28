@@ -60,6 +60,8 @@ function menuGroups(access: MenuAccess): MenuGroup[] {
         canUseClosing ? { label: 'Acompanhamento', to: '/closing/overview' } : { label: 'Acompanhamento' },
         { label: 'Importação contábil' },
         canUseClosing ? { label: 'Controle contábil', to: '/closing' } : { label: 'Controle contábil' },
+        // Controle Financeira (28/12/2026): administrator only; "em breve" for everyone else.
+        isAdmin ? { label: 'Controle Financeira', to: '/finance' } : { label: 'Controle Financeira' },
       ],
     },
     {
