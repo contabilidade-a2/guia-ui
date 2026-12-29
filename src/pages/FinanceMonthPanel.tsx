@@ -7,6 +7,7 @@ import type {
   FinanceEntry,
   FinanceHolder,
   FinanceOfxReport,
+  FinanceParticipant,
   FinanceSetup,
 } from "../api/types";
 import { useDialogs } from "../components/dialogContext";
@@ -24,6 +25,7 @@ import type { FinancePeriod } from "../lib/financePeriod";
 import { onlyDigits } from "../lib/text";
 import { useLoad } from "../lib/useLoad";
 import { AdvancedToggle, FilterRow } from "./ClosingPage";
+import { companyDetails, companyOption, infoOf } from "../lib/companyInfo";
 
 // Controle Financeira, phase 3 (28/12/2026): the month of a holder. The OFX and the CIGAM export are imported here,
 // each entry gets its company (unit, or the counterpart in the finance company's unit) and the summary shows the
@@ -502,9 +504,7 @@ function HolderSummary({
             <tbody>
               {companies.map((c) => (
                 <tr key={c.participantId}>
-                  <td title={name(c.participantId)?.companyName}>
-                    {name(c.participantId)?.shortName ?? `#${c.participantId}`}
-                  </td>
+                  <CompanyCell participant={name(c.participantId)} id={c.participantId} />
                   <td className="numeric">{money(c.opening)}</td>
                   <td className="numeric">{money(c.movement)}</td>
                   <td className="numeric">{money(c.closing)}</td>
@@ -673,7 +673,9 @@ function CompanySummary({
         <tbody>
           {participants.map((p) => (
             <tr key={p.id}>
-              <td title={p.companyName}>{p.shortName}</td>
+              <td title={companyDetails(infoOf(p))}>
+                {p.shortName} <span className="muted company-cnpj">{p.cnpj}</span>
+              </td>
               {holderIds.map((id) => (
                 <td key={id} className="numeric">
                   {isZero(value(p.id, id)) ? "—" : money(value(p.id, id))}
@@ -810,7 +812,7 @@ function EntriesSection({
             <option value="">Todas</option>
             {setup.participants.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.shortName}
+                {companyOption(infoOf(p))}
               </option>
             ))}
           </select>
@@ -1168,5 +1170,22 @@ function HistoryForm({
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** A company in a balance table: short name and CNPJ, with everything from the register in the tooltip. */
+function CompanyCell({
+  participant,
+  id,
+}: {
+  participant: FinanceParticipant | undefined;
+  id: number;
+}) {
+  if (!participant) return <td>#{id}</td>;
+  return (
+    <td title={companyDetails(infoOf(participant))}>
+      {participant.shortName}{" "}
+      <span className="muted company-cnpj">{participant.cnpj}</span>
+    </td>
   );
 }

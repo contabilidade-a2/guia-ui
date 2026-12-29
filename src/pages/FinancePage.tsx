@@ -23,6 +23,7 @@ import { useLoad } from '../lib/useLoad'
 import { defaultPeriod } from '../lib/financePeriod'
 import type { FinancePeriod } from '../lib/financePeriod'
 import { FinanceMonthPanel } from './FinanceMonthPanel'
+import { companyDetails, companyOption, infoOf } from '../lib/companyInfo'
 
 // Controle Financeira (asked on 28/12/2026; administrator only): each company's balance in the finance company's bank
 // accounts. Phase 1: the registers; phase 3 (FinanceMonthPanel): the OFX and CIGAM of each holder and month, the
@@ -163,6 +164,10 @@ function HoldersSection({ setup, onChanged }: SectionProps) {
   const [sort, setSort] = useState<SortState<string> | null>(null)
   const { error, remove } = useRemove()
   const owner = (id: number) => setup.participants.find((p) => p.id === id)?.shortName ?? `#${id}`
+  const ownerDetails = (id: number) => {
+    const p = setup.participants.find((x) => x.id === id)
+    return p ? companyDetails(infoOf(p)) : undefined
+  }
   const finance = financeName(setup)
   const rows = sortBy(setup.holders, sort, {
     CODE: (h) => h.code,
@@ -196,7 +201,7 @@ function HoldersSection({ setup, onChanged }: SectionProps) {
               <tr key={holder.id} className={holder.active ? undefined : 'row-inactive'}>
                 <td className="closing-code">{holder.code}</td>
                 <td>{holder.bank ?? dash}</td>
-                <td>{owner(holder.ownerParticipantId)}</td>
+                <td title={ownerDetails(holder.ownerParticipantId)}>{owner(holder.ownerParticipantId)}</td>
                 <td>{holder.cigamAccount ?? dash}</td>
                 <td>{holder.financeBankAccount}</td>
                 <td>{statusBadge(holder.active)}</td>
@@ -278,7 +283,7 @@ function HolderForm({ holder, setup, onClose, onSaved }: { holder: FinanceHolder
           <select value={form.ownerParticipantId} onChange={(e) => setForm({ ...form, ownerParticipantId: Number(e.target.value) })}>
             {setup.participants.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.shortName}
+                {companyOption(infoOf(p))}
               </option>
             ))}
           </select>
@@ -331,7 +336,10 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
           <thead>
             <tr>
               <th>Empresa</th>
-              <th title="Cód. Domínio da empresa, usado como Matriz/Filial nos arquivos">Matriz/Filial</th>
+              <th>Nome fantasia</th>
+              <th>CNPJ</th>
+              <th>Cód. Cigam</th>
+              <th title="Cód. Domínio da empresa, usado como Matriz/Filial nos arquivos">Cód. Domínio (Matriz/Filial)</th>
               <th>Conta na {finance}</th>
               <th>Conta da {finance} na empresa</th>
               <th>Contas no Cigam</th>
@@ -348,6 +356,9 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
                     {p.companyName}
                     {p.financeCompany && <span className="badge badge-archived finance-tag">Financeira</span>}
                   </td>
+                  <td>{p.tradeName ?? dash}</td>
+                  <td>{p.cnpj}</td>
+                  <td>{p.cigamCode ?? dash}</td>
                   <td>{p.dominioCode ?? dash}</td>
                   <td>{p.accountInFinance ?? dash}</td>
                   <td title={overrides ? `Padrão ${p.financeAccount} · ${overrides}` : undefined}>
@@ -374,7 +385,7 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
             })}
             {setup.participants.length === 0 && (
               <tr>
-                <td colSpan={7} className="muted empty-row">
+                <td colSpan={10} className="muted empty-row">
                   Nenhuma empresa no controle.
                 </td>
               </tr>
@@ -524,6 +535,10 @@ function UnitsSection({ setup, onChanged }: SectionProps) {
   const [defaultError, setDefaultError] = useState<string | null>(null)
   const [defaultAccount, setDefaultAccount] = useState(setup.defaultAccount ?? '')
   const name = (id: number | null) => (id === null ? null : setup.participants.find((p) => p.id === id)?.shortName ?? `#${id}`)
+  const details = (id: number | null) => {
+    const p = id === null ? undefined : setup.participants.find((x) => x.id === id)
+    return p ? companyDetails(infoOf(p)) : undefined
+  }
   const rows = setup.units.filter(
     (u) => participantFilter === '' || (participantFilter === 'none' ? u.participantId === null : u.participantId === Number(participantFilter)),
   )
@@ -549,7 +564,7 @@ function UnitsSection({ setup, onChanged }: SectionProps) {
             <option value="">Todas</option>
             {setup.participants.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.shortName}
+                {companyOption(infoOf(p))}
               </option>
             ))}
             <option value="none">Fora do controle</option>
@@ -584,7 +599,7 @@ function UnitsSection({ setup, onChanged }: SectionProps) {
               <tr key={unit.code}>
                 <td className="closing-code">{unit.code}</td>
                 <td>{unit.name ?? dash}</td>
-                <td>
+                <td title={details(unit.participantId)}>
                   {name(unit.participantId) ?? (
                     <span className="muted" title={`Vai para a conta padrão ${setup.defaultAccount ?? ''}`}>
                       Fora do controle
@@ -670,7 +685,7 @@ function UnitForm({ unit, setup, onClose, onSaved }: { unit: FinanceUnit | null;
           <select value={participantId ?? ''} onChange={(e) => setParticipantId(e.target.value ? Number(e.target.value) : null)}>
             {setup.participants.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.shortName}
+                {companyOption(infoOf(p))}
               </option>
             ))}
             <option value="">Fora do controle (conta padrão)</option>
@@ -827,8 +842,9 @@ function OpeningSection({ setup, onChanged }: SectionProps) {
             <tr>
               <th>Saldo em {openingDate(setup.firstCompetence)}</th>
               {participants.map((p) => (
-                <th key={p.id} className="numeric" title={p.companyName}>
+                <th key={p.id} className="numeric" title={companyDetails(infoOf(p))}>
                   {p.shortName}
+                  <span className="column-sub">{p.cnpj}</span>
                 </th>
               ))}
               <th className="numeric">Total</th>

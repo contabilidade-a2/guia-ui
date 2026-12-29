@@ -18,6 +18,7 @@ import { ErrorBanner, Field, Loading, Modal, Segmented } from '../components/ui'
 import { onlyDigits } from '../lib/text'
 import { useLoad } from '../lib/useLoad'
 import { saveFile } from '../lib/download'
+import { companyDetails, companyOption, infoOf, infoOfCompany } from '../lib/companyInfo'
 
 // Depara and suppliers as registers (Controle Financeira phase 2, 28/12/2026; administrator only): the CIGAM → Domínio
 // codes of each company, loaded once from the spreadsheets saved as CSV and kept here from then on.
@@ -182,7 +183,7 @@ function AccountsSection({ summary, onChanged }: SectionProps) {
             <option value="">—</option>
             {columns.map((c) => (
               <option key={c.companyId} value={c.companyId}>
-                {c.shortName} ({(summary.pendingByCompany[c.companyId] ?? 0).toLocaleString('pt-BR')})
+                {companyOption(infoOf(c))} ({(summary.pendingByCompany[c.companyId] ?? 0).toLocaleString('pt-BR')})
               </option>
             ))}
           </select>
@@ -210,8 +211,9 @@ function AccountsSection({ summary, onChanged }: SectionProps) {
                   <th>Conta contábil</th>
                   <th>Descrição</th>
                   {columns.map((c) => (
-                    <th key={c.companyId} title={c.companyName}>
+                    <th key={c.companyId} title={companyDetails(infoOf(c))}>
                       {c.shortName}
+                      <span className="column-sub">{c.cnpj}</span>
                     </th>
                   ))}
                   <th aria-label="Ações" />
@@ -410,7 +412,7 @@ function SuppliersSection({ summary, onChanged }: SectionProps) {
             <option value="">—</option>
             {columns.map((c) => (
               <option key={c.companyId} value={c.companyId}>
-                {c.shortName}
+                {companyOption(infoOf(c))}
               </option>
             ))}
           </select>
@@ -438,8 +440,9 @@ function SuppliersSection({ summary, onChanged }: SectionProps) {
                   <th>Nome</th>
                   <th>CNPJ/CPF</th>
                   {columns.map((c) => (
-                    <th key={c.companyId} title={c.companyName}>
+                    <th key={c.companyId} title={companyDetails(infoOf(c))}>
                       {c.shortName}
+                      <span className="column-sub">{c.cnpj}</span>
                     </th>
                   ))}
                   <th aria-label="Ações" />
@@ -588,7 +591,7 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
   const companies = useLoad(() => companiesApi.list(), [])
   const others = (companies.data ?? [])
     .filter((c) => !columns.some((col) => col.companyId === c.id))
-    .map((c) => ({ companyId: c.id, shortName: c.tradeName || c.name }))
+    .map((c) => ({ companyId: c.id, shortName: c.tradeName || c.name, info: infoOfCompany(c) }))
     .sort((a, b) => a.shortName.localeCompare(b.shortName, 'pt-BR'))
   const options = [...columns, ...others]
 
@@ -651,14 +654,14 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
                           <option value="">Não carregar</option>
                           {columns.map((c) => (
                             <option key={c.companyId} value={c.companyId}>
-                              {c.shortName}
+                              {companyOption(infoOf(c))}
                             </option>
                           ))}
                           {others.length > 0 && (
                             <optgroup label="Sem coluna (será incluída)">
                               {others.map((c) => (
                                 <option key={c.companyId} value={c.companyId}>
-                                  {c.shortName}
+                                  {companyOption(c.info)}
                                 </option>
                               ))}
                             </optgroup>
@@ -829,6 +832,10 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
             <tr>
               <th>Coluna</th>
               <th>Empresa</th>
+              <th>Nome fantasia</th>
+              <th>CNPJ</th>
+              <th>Cód. Cigam</th>
+              <th>Cód. Domínio</th>
               <th className="numeric">Contas sem código</th>
               <th aria-label="Ações" />
             </tr>
@@ -837,7 +844,7 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
             {ids.map((id, index) => (
               <tr key={id}>
                 <td>{index + 1}</td>
-                <td title={companies.find((c) => c.id === id)?.label}>{name(id)}</td>
+                <CompanyColumns company={companies.find((c) => c.id === id)} id={id} />
                 <td className="numeric">{(summary.pendingByCompany[id] ?? 0).toLocaleString('pt-BR')}</td>
                 <td className="row-actions">
                   <IconButton label="Subir" disabled={index === 0} onClick={() => move(index, -1)}>
@@ -854,7 +861,7 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
             ))}
             {ids.length === 0 && (
               <tr>
-                <td colSpan={4} className="muted empty-row">
+                <td colSpan={8} className="muted empty-row">
                   Nenhuma empresa com coluna.
                 </td>
               </tr>
@@ -862,6 +869,20 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
           </tbody>
         </table>
       </div>
+    </>
+  )
+}
+
+/** The register's data of a company with a column: name, trade name, CNPJ and the Cigam and Domínio codes. */
+function CompanyColumns({ company, id }: { company: Company | undefined; id: number }) {
+  if (!company) return <td colSpan={5}>#{id}</td>
+  return (
+    <>
+      <td>{company.name}</td>
+      <td>{company.tradeName || dash}</td>
+      <td>{company.formattedCnpj}</td>
+      <td>{company.cigamCode ?? dash}</td>
+      <td>{company.dominioCode ?? dash}</td>
     </>
   )
 }
