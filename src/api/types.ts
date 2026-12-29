@@ -645,6 +645,8 @@ export interface FinanceParticipant {
   active: boolean
   /** The finance company's account in this company for one holder, when it differs from `financeAccount`. */
   holderAccounts: { holderId: number; financeAccount: string }[]
+  /** CIGAM accounts standing for the company in the finance company's books (the counterpart rule of phase 3). */
+  cigamAccounts: string[]
 }
 
 export interface FinanceParticipantInput {
@@ -654,6 +656,7 @@ export interface FinanceParticipantInput {
   financeAccount: string | null
   active: boolean
   holderAccounts: { holderId: number; financeAccount: string }[]
+  cigamAccounts: string[]
 }
 
 export interface FinanceHolder {
@@ -699,6 +702,105 @@ export interface FinanceSetup {
   units: FinanceUnit[]
   rules: StatementRule[]
   openingBalances: OpeningBalance[]
+}
+
+// ---------- Controle Financeira, phase 3: the month of a holder (28/12/2026) ----------
+
+export interface FinanceFileInfo {
+  fileName: string | null
+  importedBy: string | null
+  importedAt: string | null
+}
+
+export interface FinanceCompanyBalance {
+  participantId: number
+  opening: number
+  movement: number
+  closing: number
+}
+
+export interface FinanceMonth {
+  holderId: number
+  competence: string
+  ofx: FinanceFileInfo | null
+  ofxLines: number | null
+  ofxReason: string | null
+  cigam: FinanceFileInfo | null
+  entries: number
+  pendingEntries: number
+  bankOpening: number | null
+  movement: number
+  expectedClosing: number | null
+  bankClosing: number | null
+  difference: number | null
+  unallocated: number | null
+  companies: FinanceCompanyBalance[]
+}
+
+export interface FinanceHolderBalance {
+  participantId: number
+  holderId: number
+  closing: number
+}
+
+export type FinanceEntryIssue = 'NO_BANK_SIDE' | 'BANK_BOTH_SIDES' | 'NO_UNIT' | 'UNKNOWN_UNIT'
+
+export interface FinanceEntry {
+  id: number
+  lineNo: number
+  postedOn: string
+  entryCode: string | null
+  historyCode: string | null
+  history: string | null
+  description: string | null
+  payee: string | null
+  document: string | null
+  amount: number
+  movement: number
+  /** The value with the sign of the bank side (positive = into the bank). */
+  signed: number
+  unit: string | null
+  originalUnit: string | null
+  unitChanged: boolean
+  debitAccount: string | null
+  creditAccount: string | null
+  originalDebit: string | null
+  originalCredit: string | null
+  participantId: number | null
+  outsideControl: boolean
+  issue: FinanceEntryIssue | null
+  issueMessage: string | null
+  edited: boolean
+  editedBy: string | null
+  editedAt: string | null
+}
+
+export interface FinanceEntryInput {
+  unit: string | null
+  debitAccount: string | null
+  creditAccount: string | null
+  history: string | null
+}
+
+export interface FinanceOfxReport {
+  lines: number
+  opening: number | null
+  closing: number | null
+  reason: string | null
+  otherBank: boolean
+}
+
+export interface FinanceCigamReport {
+  entries: number
+  joined: number
+  otherMonths: number
+  otherHolders: number
+  skipped: string[]
+  totalSkipped: number
+  keptCorrections: number
+  lostCorrections: string[]
+  pending: number
+  movement: number
 }
 
 // ---------- Depara and suppliers (Controle Financeira phase 2, 28/12/2026; administrator only) ----------

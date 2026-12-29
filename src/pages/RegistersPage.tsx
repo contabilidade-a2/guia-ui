@@ -199,7 +199,7 @@ function AccountsSection({ summary, onChanged }: SectionProps) {
           <button type="button" className="button" onClick={async () => { const file = await registersApi.exportChartAccounts(); saveFile(file.fileName, file.content) }}>
             Exportar CSV
           </button>
-          <button type="button" className="button" disabled={columns.length === 0} onClick={() => setImporting(true)}>
+          <button type="button" className="button" onClick={() => setImporting(true)}>
             Carregar CSV
           </button>
           <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
@@ -427,7 +427,7 @@ function SuppliersSection({ summary, onChanged }: SectionProps) {
           <button type="button" className="button" onClick={async () => { const file = await registersApi.exportSuppliers(); saveFile(file.fileName, file.content) }}>
             Exportar CSV
           </button>
-          <button type="button" className="button" disabled={columns.length === 0} onClick={() => setImporting(true)}>
+          <button type="button" className="button" onClick={() => setImporting(true)}>
             Carregar CSV
           </button>
           <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
@@ -591,6 +591,14 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
   const fixedKeys = new Set(fixed.map(plain))
   const extra = csv ? headerOf(csv).filter((name) => name && !fixedKeys.has(plain(name))) : []
   const nameOf = (id: number | null) => columns.find((c) => c.companyId === id)?.shortName ?? '—'
+  // Companies without a column yet can be chosen too: they get one when the file is loaded (28/12/2026, the button was
+  // disabled while no company had a column).
+  const companies = useLoad(() => companiesApi.list(), [])
+  const others = (companies.data ?? [])
+    .filter((c) => !columns.some((col) => col.companyId === c.id))
+    .map((c) => ({ companyId: c.id, shortName: c.tradeName || c.name }))
+    .sort((a, b) => a.shortName.localeCompare(b.shortName, 'pt-BR'))
+  const options = [...columns, ...others]
 
   async function choose(file: File | undefined) {
     if (!file) return
@@ -602,7 +610,7 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
     // A column whose title has a company's short name starts mapped to it.
     const guess: Record<string, string> = {}
     headerOf(text).forEach((name) => {
-      const match = columns.find((c) => plain(name).includes(plain(c.shortName)) || plain(c.shortName).includes(plain(name.replace(/^conta contabil\s*/i, ''))))
+      const match = options.find((c) => plain(name).includes(plain(c.shortName)) || plain(c.shortName).includes(plain(name.replace(/^conta contabil\s*/i, ''))))
       if (match && !fixedKeys.has(plain(name))) guess[name] = String(match.companyId)
     })
     setChoices(guess)
@@ -614,6 +622,8 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
     setError(null)
     try {
       const mapped = Object.fromEntries(Object.entries(choices).filter(([, id]) => id).map(([name, id]) => [name, Number(id)]))
+      const added = [...new Set(Object.values(mapped))].filter((id) => !columns.some((c) => c.companyId === id))
+      if (added.length > 0) await registersApi.saveColumns([...columns.map((c) => c.companyId), ...added])
       setReport(await send(csv, mapped))
       onDone()
     } catch (caught) {
@@ -652,6 +662,15 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
                               {c.shortName}
                             </option>
                           ))}
+                          {others.length > 0 && (
+                            <optgroup label="Sem coluna (será incluída)">
+                              {others.map((c) => (
+                                <option key={c.companyId} value={c.companyId}>
+                                  {c.shortName}
+                                </option>
+                              ))}
+                            </optgroup>
+                          )}
                         </select>
                       </td>
                     </tr>

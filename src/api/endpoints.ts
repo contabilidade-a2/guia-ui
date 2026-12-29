@@ -9,7 +9,13 @@ import type {
   RegistrySummary,
   Supplier,
   SupplierInput,
+  FinanceCigamReport,
+  FinanceEntry,
+  FinanceEntryInput,
   FinanceHolder,
+  FinanceHolderBalance,
+  FinanceMonth,
+  FinanceOfxReport,
   FinanceHolderInput,
   FinanceParticipantInput,
   FinanceSetup,
@@ -286,6 +292,18 @@ export const financeApi = {
   /** Zero removes the opening balance. */
   saveOpeningBalance: (holderId: number, participantId: number, amount: number) =>
     request<OpeningBalance>('PUT', '/api/finance/opening-balances', { holderId, participantId, amount }),
+  // Phase 3: the month of a holder.
+  month: (holderId: number, competence: string) =>
+    request<FinanceMonth>('GET', `/api/finance/month?holderId=${holderId}&competence=${competence}`),
+  byCompany: (competence: string) => request<FinanceHolderBalance[]>('GET', `/api/finance/by-company?competence=${competence}`),
+  entries: (holderId: number, competence: string) =>
+    request<FinanceEntry[]>('GET', `/api/finance/entries?holderId=${holderId}&competence=${competence}`),
+  updateEntry: (id: number, input: FinanceEntryInput) => request<FinanceEntry>('PUT', `/api/finance/entries/${id}`, input),
+  importOfx: (holderId: number, competence: string, fileName: string, content: string) =>
+    request<FinanceOfxReport>('POST', '/api/finance/import-ofx', { holderId, competence, fileName, content }),
+  /** An `.xlsx` goes in Base64 (`base64` true); a CSV as text. */
+  importCigam: (holderId: number, competence: string, fileName: string, content: string, base64: boolean) =>
+    request<FinanceCigamReport>('POST', '/api/finance/import-cigam', { holderId, competence, fileName, content, base64 }),
 }
 
 const query = (params: Record<string, string | number | null | undefined>) => {

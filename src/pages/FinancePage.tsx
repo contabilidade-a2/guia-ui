@@ -20,9 +20,13 @@ import { ErrorBanner, Field, Loading, Modal, Segmented, SortableHeader } from '.
 import { formatMoney } from '../lib/format'
 import { onlyDigits } from '../lib/text'
 import { useLoad } from '../lib/useLoad'
+import { defaultPeriod } from '../lib/financePeriod'
+import type { FinancePeriod } from '../lib/financePeriod'
+import { FinanceMonthPanel } from './FinanceMonthPanel'
 
 // Controle Financeira (asked on 28/12/2026; administrator only): each company's balance in the finance company's bank
-// accounts. Phase 1 has only the registers; the month screens (Resumo, Lançamentos, Extrato...) come in the next phases.
+// accounts. Phase 1: the registers; phase 3 (FinanceMonthPanel): the OFX and CIGAM of each holder and month, the
+// entries and the balance of each company. Extrato, Razão, Pendências and Arquivos come in the next phases.
 
 type Tab = 'holders' | 'participants' | 'units' | 'rules' | 'opening'
 
@@ -55,20 +59,35 @@ function sortBy<T>(rows: T[], sort: SortState<string> | null, keys: Record<strin
   return [...rows].sort((a, b) => sign * key(a).localeCompare(key(b), 'pt-BR', { numeric: true, sensitivity: 'base' }))
 }
 
+type Section = 'summary' | 'entries' | 'registers'
+
+const SECTIONS: { value: Section; label: string }[] = [
+  { value: 'summary', label: 'Resumo' },
+  { value: 'entries', label: 'Lançamentos' },
+  { value: 'registers', label: 'Cadastros' },
+]
+
 export function FinancePage() {
+  const [section, setSection] = useState<Section>('summary')
   const [tab, setTab] = useState<Tab>('holders')
   const setup = useLoad(() => financeApi.setup(), [])
   const companies = useLoad(() => companiesApi.list(), [])
+  const [period, setPeriod] = useState<FinancePeriod | null>(null)
+  const current = period ?? (setup.data ? defaultPeriod(setup.data) : null)
 
   return (
     <div className="page finance-page">
       <div className="page-header">
         <h1>Controle Financeira</h1>
       </div>
-      <Segmented label="Seção" options={TABS} value={tab} onChange={setTab} strong />
+      <Segmented label="Seção" options={SECTIONS} value={section} onChange={setSection} strong />
       <ErrorBanner message={setup.error ?? companies.error} onRetry={setup.error ? setup.reload : companies.reload} />
       {setup.loading && !setup.data && <Loading />}
-      {setup.data && companies.data && (
+      {setup.data && current && section !== 'registers' && (
+        <FinanceMonthPanel setup={setup.data} section={section} period={current} onPeriod={setPeriod} onOpenEntries={() => setSection('entries')} />
+      )}
+      {section === 'registers' && <div className="finance-registers-tabs"><Segmented label="Cadastro" options={TABS} value={tab} onChange={setTab} /></div>}
+      {section === 'registers' && setup.data && companies.data && (
         <div className="finance-section">
           {tab === 'holders' && <HoldersSection setup={setup.data} onChanged={setup.reload} />}
           {tab === 'participants' && <ParticipantsSection setup={setup.data} companies={companies.data} onChanged={setup.reload} />}
@@ -315,6 +334,7 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
               <th title="Cód. Domínio da empresa, usado como Matriz/Filial nos arquivos">Matriz/Filial</th>
               <th>Conta na {finance}</th>
               <th>Conta da {finance} na empresa</th>
+              <th>Contas no Cigam</th>
               <th>Status</th>
               <th aria-label="Ações" />
             </tr>
@@ -333,6 +353,7 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
                   <td title={overrides ? `Padrão ${p.financeAccount} · ${overrides}` : undefined}>
                     {p.financeCompany ? dash : overrides ? `${p.financeAccount} · ${overrides}` : p.financeAccount}
                   </td>
+                  <td>{p.cigamAccounts.length ? p.cigamAccounts.join(', ') : dash}</td>
                   <td>{statusBadge(p.active)}</td>
                   <td className="row-actions">
                     <IconButton label={`Editar ${p.companyName}`} onClick={() => setEditing(p)}>
@@ -353,7 +374,7 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
             })}
             {setup.participants.length === 0 && (
               <tr>
-                <td colSpan={6} className="muted empty-row">
+                <td colSpan={7} className="muted empty-row">
                   Nenhuma empresa no controle.
                 </td>
               </tr>
@@ -396,7 +417,9 @@ function ParticipantForm({ participant, setup, companies, onClose, onSaved }: Pa
     financeAccount: participant?.financeAccount ?? '',
     active: participant?.active ?? true,
     holderAccounts: participant?.holderAccounts ?? [],
+    cigamAccounts: participant?.cigamAccounts ?? [],
   }))
+  const [cigamText, setCigamText] = useState((participant?.cigamAccounts ?? []).join(', '))
   const { error, saving, save } = useSave(onSaved)
   const finance = financeName(setup)
   const override = (holderId: number) => form.holderAccounts.find((a) => a.holderId === holderId)?.financeAccount ?? ''
@@ -412,8 +435,13 @@ function ParticipantForm({ participant, setup, companies, onClose, onSaved }: Pa
   function submit(event: FormEvent) {
     event.preventDefault()
     const input = form.financeCompany
-      ? { ...form, accountInFinance: null, financeAccount: null, holderAccounts: [] }
-      : { ...form, accountInFinance: form.accountInFinance || null, financeAccount: form.financeAccount || null }
+      ? { ...form, accountInFinance: null, financeAccount: null, holderAccounts: [], cigamAccounts: [] }
+      : {
+          ...form,
+          accountInFinance: form.accountInFinance || null,
+          financeAccount: form.financeAccount || null,
+          cigamAccounts: cigamText.split(/[,;\s]+/).map((code) => code.trim()).filter(Boolean),
+        }
     save(() => (participant ? financeApi.updateParticipant(participant.id, input) : financeApi.createParticipant(input)))
   }
 
@@ -456,6 +484,13 @@ function ParticipantForm({ participant, setup, companies, onClose, onSaved }: Pa
                 />
               </Field>
             </div>
+            <Field label={`Contas da empresa no Cigam da ${finance}`}>
+              <input
+                value={cigamText}
+                title={`Nos lançamentos da unidade da ${finance}, a contrapartida numa destas contas leva o lançamento para esta empresa.`}
+                onChange={(e) => setCigamText(e.target.value.replace(/[^0-9,; ]/g, ''))}
+              />
+            </Field>
             {setup.holders.length > 0 && (
               <Field label={`Conta da ${finance} na empresa, por portador (vazio = a de cima)`} group>
                 <div className="finance-overrides">

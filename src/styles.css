@@ -3252,3 +3252,25 @@ button.overview-cell:hover {
 .registers-page > .segmented { margin-bottom: 16px; }
 .registry-report { max-height: 320px; overflow: auto; }
 .registry-skipped { margin: 0; padding-left: 18px; font-size: 0.9em; }
+
+/* Controle Financeira, phase 3: the month of a holder (28/12/2026) */
+.finance-registers-tabs { margin-bottom: 12px; }
+.finance-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.finance-tiles .registry-tile { background: var(--surface); }
+.finance-difference { display: flex; align-items: center; gap: 6px; }
+.finance-summary-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+.finance-page .card-title { margin: 0; padding: 14px 16px 6px; font-size: 1rem; }
+.finance-summary-grid tfoot td { font-weight: 700; border-top: 1px solid var(--border); }
+.finance-unallocated td { color: var(--muted); font-style: italic; }
+.finance-entries td { vertical-align: middle; }
+.finance-entries th, .finance-entries td { padding-left: 8px; padding-right: 8px; }
+.finance-text { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+.finance-payee { max-width: 170px; }
+.finance-company { max-width: 150px; }
+.finance-unit-cell { display: flex; align-items: center; gap: 6px; }
+.finance-unit { width: 72px; padding: 4px 6px; }
+.finance-account { width: 68px; }
+.finance-account-changed { border-color: var(--primary); font-weight: 600; }
+@media (max-width: 1000px) {
+  .finance-tiles, .finance-summary-grid { grid-template-columns: 1fr; }
+}
