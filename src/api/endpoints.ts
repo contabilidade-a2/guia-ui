@@ -100,17 +100,27 @@ export const slipTypesApi = {
   remove: (id: number) => request<void>('DELETE', `/api/slip-types/${id}`),
 }
 
+function planParams(filters: InstallmentPlanFilters, sort: SortState<InstallmentPlanSortField> | null) {
+  const params = new URLSearchParams()
+  appendSort(params, sort)
+  filters.companyIds?.forEach((id) => params.append('companyId', id))
+  if (filters.number) params.set('number', filters.number)
+  if (filters.cigamNumber) params.set('cigamNumber', filters.cigamNumber)
+  if (filters.status !== null) params.set('status', filters.status)
+  if (filters.origin !== null) params.set('origin', filters.origin)
+  return params
+}
+
 export const installmentPlansApi = {
   search: (filters: InstallmentPlanFilters, page: number, size: number, sort: SortState<InstallmentPlanSortField> | null = null) => {
-    const params = new URLSearchParams({ page: String(page), size: String(size) })
-    appendSort(params, sort)
-    filters.companyIds?.forEach((id) => params.append('companyId', id))
-    if (filters.number) params.set('number', filters.number)
-    if (filters.cigamNumber) params.set('cigamNumber', filters.cigamNumber)
-    if (filters.status !== null) params.set('status', filters.status)
-    if (filters.origin !== null) params.set('origin', filters.origin)
+    const params = planParams(filters, sort)
+    params.set('page', String(page))
+    params.set('size', String(size))
     return request<Page<InstallmentPlan>>('GET', `/api/installment-plans?${params}`)
   },
+  /** Every plan of the filters, in the list's order, as a CSV file. */
+  exportCsv: (filters: InstallmentPlanFilters, sort: SortState<InstallmentPlanSortField> | null) =>
+    request<CsvFile>('GET', `/api/installment-plans/export?${planParams(filters, sort)}`),
   /** The ACTIVE plans, unpaged: the plan select of the slip form. */
   activeOptions: () => request<InstallmentPlan[]>('GET', '/api/installment-plans/options?status=ACTIVE'),
   get: (id: number) => request<InstallmentPlan>('GET', `/api/installment-plans/${id}`),

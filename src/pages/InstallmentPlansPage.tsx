@@ -21,6 +21,7 @@ import { ErrorBanner, Field, Loading, Modal, Segmented, SortableHeader } from '.
 import { INSTALLMENT_STATUS_LABELS, ORIGIN_LABELS, STATE_LABELS } from '../lib/format'
 import { onlyDigits } from '../lib/text'
 import { useLoad } from '../lib/useLoad'
+import { saveFile } from '../lib/download'
 import { useDialogs } from '../components/dialogContext'
 import { SeasonGreeting } from '../components/ChristmasHoliday'
 
@@ -101,6 +102,20 @@ export function InstallmentPlansPage() {
     }
   }
 
+  const [exporting, setExporting] = useState(false)
+  async function exportCsv() {
+    setExporting(true)
+    setError(null)
+    try {
+      const file = await installmentPlansApi.exportCsv(filters, sort)
+      saveFile(file.fileName, file.content)
+    } catch (caught) {
+      setError(errorMessage(caught))
+    } finally {
+      setExporting(false)
+    }
+  }
+
   const hasFilters = filters.companyIds !== null || filters.number !== '' || filters.cigamNumber !== '' || filters.status !== null || filters.origin !== null
 
   return (
@@ -110,12 +125,17 @@ export function InstallmentPlansPage() {
           <h1>Parcelamentos</h1>
           <div className="page-subtitle">{plans.data ? planCount(plans.data.totalItems, activeCount.data) : '\u00a0'}</div>
         </div>
-        {canManageInstallmentPlans && (
-          <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
-            <PlusIcon />
-            Novo parcelamento
+        <div className="header-actions">
+          <button type="button" className="button" disabled={exporting || nothingSelected} onClick={exportCsv}>
+            {exporting ? 'Exportando…' : 'Exportar CSV'}
           </button>
-        )}
+          {canManageInstallmentPlans && (
+            <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
+              <PlusIcon />
+              Novo parcelamento
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="card filters filters-plans">

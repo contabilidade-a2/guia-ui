@@ -17,6 +17,7 @@ import { ArrowDownIcon, ArrowUpIcon, DeleteIcon, EditIcon, IconButton } from '..
 import { ErrorBanner, Field, Loading, Modal, Segmented } from '../components/ui'
 import { onlyDigits } from '../lib/text'
 import { useLoad } from '../lib/useLoad'
+import { saveFile } from '../lib/download'
 
 // Depara and suppliers as registers (Controle Financeira phase 2, 28/12/2026; administrator only): the CIGAM → Domínio
 // codes of each company, loaded once from the spreadsheets saved as CSV and kept here from then on.
@@ -56,15 +57,6 @@ function headerOf(csv: string): string[] {
 }
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()
-
-function saveFile(fileName: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  link.click()
-  URL.revokeObjectURL(url)
-}
 
 function Pager({ page, totalPages, totalItems, shown, onPage }: { page: number; totalPages: number; totalItems: number; shown: number; onPage: (page: number) => void }) {
   return (
