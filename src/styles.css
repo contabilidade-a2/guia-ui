@@ -1167,6 +1167,12 @@ input[type='radio'] {
   border: 1px solid var(--paid-border);
 }
 
+.banner-warning {
+  background: var(--pending-soft);
+  color: var(--pending);
+  border: 1px solid var(--pending-strong);
+}
+
 .badge {
   display: inline-block;
   padding: 0.2rem 0.7rem;

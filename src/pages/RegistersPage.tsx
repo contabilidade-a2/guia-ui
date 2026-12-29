@@ -682,6 +682,7 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
         )}
         {report && (
           <>
+            <ImportOutcome report={report} />
             <p className="muted" title={fileName}>
               {fileName}
             </p>
@@ -745,6 +746,31 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
         )}
       </div>
     </Modal>
+  )
+}
+
+const count = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`
+
+/** One line on top of the result saying how the load ended, so a long report still reads as done at a glance. */
+function ImportOutcome({ report }: { report: RegistryImportReport }) {
+  const changes =
+    report.created + report.filled === 0
+      ? 'nenhuma mudança no cadastro'
+      : [report.created > 0 && count(report.created, 'novo', 'novos'), report.filled > 0 && count(report.filled, 'completado', 'completados')]
+          .filter(Boolean)
+          .join(' e ')
+  const notes = [
+    report.totalConflicts > 0 && count(report.totalConflicts, 'diferente do cadastro', 'diferentes do cadastro'),
+    report.totalSkipped > 0 && count(report.totalSkipped, 'linha ignorada', 'linhas ignoradas'),
+  ].filter(Boolean)
+  return notes.length === 0 ? (
+    <div className="banner banner-success" role="status">
+      Carga concluída: {changes}.
+    </div>
+  ) : (
+    <div className="banner banner-warning" role="status">
+      Carga concluída: {changes}. Confira abaixo: {notes.join(' e ')}.
+    </div>
   )
 }
 
