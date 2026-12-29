@@ -3231,6 +3231,11 @@ button.overview-cell:hover {
 .nowrap-table th,
 .nowrap-table td { white-space: nowrap; }
 .finance-tag { margin-left: 8px; }
+.company-cnpj { font-size: 0.85em; margin-left: 4px; }
+/* Second line of a company column title: the CNPJ tells a head office from its branches (29/12/2026). */
+.column-sub { display: block; font-size: 0.8em; font-weight: 400; text-transform: none; letter-spacing: 0; opacity: 0.8; }
+/* Company selects carry name and CNPJ (29/12/2026): keep the closed select from stretching the toolbar. */
+.finance-toolbar select, .registry-map select { max-width: 26rem; }
 .finance-overrides { display: flex; flex-wrap: wrap; gap: 10px 16px; }
 .finance-override { display: flex; align-items: center; gap: 6px; }
 .finance-override span { min-width: 36px; font-weight: 600; }

@@ -637,6 +637,11 @@ export interface FinanceParticipant {
   companyName: string
   /** Trade name when there is one, else the name. */
   shortName: string
+  /** Data of the companies register (the control keeps only the link to it; 29/12/2026). */
+  tradeName: string | null
+  /** Formatted CNPJ. */
+  cnpj: string
+  cigamCode: string | null
   /** The company's "Cód. Domínio", used as Matriz/Filial in the import files. */
   dominioCode: string | null
   financeCompany: boolean
@@ -810,6 +815,12 @@ export interface RegistryColumn {
   companyId: number
   companyName: string
   shortName: string
+  /** Data of the companies register (29/12/2026). */
+  tradeName: string | null
+  /** Formatted CNPJ. */
+  cnpj: string
+  cigamCode: string | null
+  dominioCode: string | null
 }
 
 export interface RegistrySummary {
