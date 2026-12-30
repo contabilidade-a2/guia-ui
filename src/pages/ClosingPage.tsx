@@ -88,7 +88,7 @@ export function ClosingPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Controle contábil</h1>
+          <h1>Controle Contábil</h1>
         </div>
         <SectionTabs tab={tab} onChange={setTab} withRegisters={isAdmin} />
       </div>
@@ -2285,7 +2285,7 @@ function CompaniesSection({ accountingAccess, phaseDependency, onAccessChanged }
       <div className="card closing-access">
         <label className="checkbox">
           <input type="checkbox" checked={checked} onChange={(e) => toggleAccess(e.target.checked)} />
-          Liberar o Controle contábil para o perfil Contábil
+          Liberar o Controle Contábil para o perfil Contábil
         </label>
         <Field label="Concluir uma tarefa com a fase anterior aberta" className="closing-dependency">
           <select value={dependency} onChange={(e) => changeDependency(e.target.value as PhaseDependency)}>

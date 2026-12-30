@@ -37,10 +37,12 @@ interface MenuAccess {
   canManageCompanies: boolean
   canManageInstallmentPlans: boolean
   canUseClosing: boolean
+  /** The Financeiro profile does not see the Contábil group at all, not even as "em breve" (asked on 30/12/2026). */
+  showAccounting: boolean
 }
 
 function menuGroups(access: MenuAccess): MenuGroup[] {
-  const { isAdmin, canManageCompanies, canManageInstallmentPlans, canUseClosing } = access
+  const { isAdmin, canManageCompanies, canManageInstallmentPlans, canUseClosing, showAccounting } = access
   const groups: MenuGroup[] = [
     {
       label: 'Guias',
@@ -51,18 +53,20 @@ function menuGroups(access: MenuAccess): MenuGroup[] {
         ...(isAdmin ? [{ label: 'Controle de recálculo', to: '/recalculations' }] : []),
       ],
     },
-    // Acompanhamento and Controle contábil are links only for whoever may use them (the administrator, and Accounting
-    // once allowed); Importação contábil is still to come. Every other user sees them as "em breve", just to know they
-    // are on the way (asked on 26/11/2026).
+    // Acompanhamento and Controle Contábil are links only for whoever may use them (the administrator, and Accounting
+    // once allowed); Importação Contábil is still to come. Fiscal and Accounting see the rest as "em breve", just to know
+    // they are on the way (asked on 26/11/2026); Financeiro does not see the group (30/12/2026).
     {
       label: 'Contábil',
-      items: [
-        canUseClosing ? { label: 'Acompanhamento', to: '/closing/overview' } : { label: 'Acompanhamento' },
-        { label: 'Importação contábil' },
-        canUseClosing ? { label: 'Controle contábil', to: '/closing' } : { label: 'Controle contábil' },
-        // Controle Financeira (28/12/2026): administrator only; "em breve" for everyone else.
-        isAdmin ? { label: 'Controle Financeira', to: '/finance' } : { label: 'Controle Financeira' },
-      ],
+      items: showAccounting
+        ? [
+            canUseClosing ? { label: 'Acompanhamento', to: '/closing/overview' } : { label: 'Acompanhamento' },
+            { label: 'Importação Contábil' },
+            canUseClosing ? { label: 'Controle Contábil', to: '/closing' } : { label: 'Controle Contábil' },
+            // Controle Financeira (28/12/2026): administrator only; "em breve" for everyone else.
+            isAdmin ? { label: 'Controle Financeira', to: '/finance' } : { label: 'Controle Financeira' },
+          ]
+        : [],
     },
     {
       label: 'Cadastros',
@@ -170,7 +174,7 @@ export function Layout() {
             Sistema Contábil
           </Link>
           {/* keyed by the route, like the user menu: a group's menu closes on any navigation */}
-          <MainNav key={`nav:${location.pathname}`} groups={menuGroups({ isAdmin, canManageCompanies, canManageInstallmentPlans, canUseClosing })} />
+          <MainNav key={`nav:${location.pathname}`} groups={menuGroups({ isAdmin, canManageCompanies, canManageInstallmentPlans, canUseClosing, showAccounting: user.role !== 'FINANCIAL' })} />
           {/* keyed by the route so the menu closes on any navigation, the back button included */}
           <UserMenu key={location.pathname} name={user.name} role={ROLE_LABELS[user.role]} onLogout={logout} />
         </div>
