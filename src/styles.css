@@ -3305,6 +3305,26 @@ button.overview-cell:hover {
   .finance-tiles, .finance-summary-grid { grid-template-columns: 1fr; }
 }
 
+/* Controle Financeira, phase 4: Extrato (30/12/2026) */
+.finance-tiles.statement-tiles, .finance-page .finance-tiles:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.statement-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.statement-side { display: grid; gap: 14px; }
+.card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 14px; }
+.card-title-row select { width: auto; }
+.clickable-row { cursor: pointer; }
+.clickable-row:hover td { background: var(--surface-muted, rgb(0 0 0 / 3%)); }
+.badge-button { border: 0; background: none; padding: 0; cursor: pointer; }
+.statement-explained .finance-text, .statement-only .finance-text { max-width: 260px; }
+.statement-account { display: inline-flex; align-items: center; gap: 8px; }
+.statement-account input { width: 6.5rem; }
+.modal-subtitle { margin: 16px 0 6px; font-size: 0.95rem; }
+.statement-day-tiles { margin-top: 0; }
+.statement-day-actions { justify-content: flex-start; margin: 0 0 6px; }
+.statement-day-table .finance-text { max-width: 420px; }
+@media (max-width: 1000px) {
+  .statement-grid, .finance-page .finance-tiles:has(> :nth-child(4)) { grid-template-columns: 1fr; }
+}
+
 /* Histórico de Cadastros (30/12/2026) */
 .audit-table td { vertical-align: top; }
 .audit-toggle { display: inline-flex; gap: 0.35rem; align-items: baseline; text-align: left; }

@@ -60,11 +60,12 @@ function sortBy<T>(rows: T[], sort: SortState<string> | null, keys: Record<strin
   return [...rows].sort((a, b) => sign * key(a).localeCompare(key(b), 'pt-BR', { numeric: true, sensitivity: 'base' }))
 }
 
-type Section = 'summary' | 'entries' | 'registers'
+type Section = 'summary' | 'entries' | 'statement' | 'registers'
 
 const SECTIONS: { value: Section; label: string }[] = [
   { value: 'summary', label: 'Resumo' },
   { value: 'entries', label: 'Lançamentos' },
+  { value: 'statement', label: 'Extrato' },
   { value: 'registers', label: 'Cadastros' },
 ]
 
@@ -85,7 +86,7 @@ export function FinancePage() {
       <ErrorBanner message={setup.error ?? companies.error} onRetry={setup.error ? setup.reload : companies.reload} />
       {setup.loading && !setup.data && <Loading />}
       {setup.data && current && section !== 'registers' && (
-        <FinanceMonthPanel setup={setup.data} section={section} period={current} onPeriod={setPeriod} onOpenEntries={() => setSection('entries')} />
+        <FinanceMonthPanel setup={setup.data} section={section} period={current} onPeriod={setPeriod} onOpenEntries={() => setSection('entries')} onOpenStatement={() => setSection('statement')} />
       )}
       {section === 'registers' && <div className="finance-registers-tabs"><Segmented label="Cadastro" options={TABS} value={tab} onChange={setTab} /></div>}
       {section === 'registers' && setup.data && companies.data && (

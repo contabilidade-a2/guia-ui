@@ -212,7 +212,7 @@ function AccountsSection({ summary, onChanged }: SectionProps) {
                   <th>Descrição</th>
                   {columns.map((c) => (
                     <th key={c.companyId} title={companyDetails(infoOf(c))}>
-                      {c.shortName}
+                      {c.companyName}
                       <span className="column-sub">{c.cnpj}</span>
                     </th>
                   ))}
@@ -591,7 +591,7 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
   const companies = useLoad(() => companiesApi.list(), [])
   const others = (companies.data ?? [])
     .filter((c) => !columns.some((col) => col.companyId === c.id))
-    .map((c) => ({ companyId: c.id, shortName: c.tradeName || c.name, info: infoOfCompany(c) }))
+    .map((c) => ({ companyId: c.id, companyName: c.name, shortName: c.tradeName || c.name, info: infoOfCompany(c) }))
     .sort((a, b) => a.shortName.localeCompare(b.shortName, 'pt-BR'))
   const options = [...columns, ...others]
 
@@ -602,10 +602,13 @@ function ImportModal({ title, columns, fixed, send, onClose, onDone }: ImportMod
     const text = await readCsv(file)
     setCsv(text)
     setFileName(file.name)
-    // A column whose title has a company's short name starts mapped to it.
+    // A column whose title has a company's name or short name starts mapped to it (the Depara export uses the name
+    // since 30/12/2026); the full name is tried first, so a short name inside another company's name does not win.
     const guess: Record<string, string> = {}
+    const fits = (title: string, label: string) =>
+      plain(title).includes(plain(label)) || plain(label).includes(plain(title.replace(/^conta contabil\s*/i, '')))
     headerOf(text).forEach((name) => {
-      const match = options.find((c) => plain(name).includes(plain(c.shortName)) || plain(c.shortName).includes(plain(name.replace(/^conta contabil\s*/i, ''))))
+      const match = options.find((c) => fits(name, c.companyName)) ?? options.find((c) => fits(name, c.shortName))
       if (match && !fixedKeys.has(plain(name))) guess[name] = String(match.companyId)
     })
     setChoices(guess)

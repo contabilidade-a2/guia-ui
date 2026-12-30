@@ -778,6 +778,107 @@ export interface FinanceEntry {
   edited: boolean
   editedBy: string | null
   editedAt: string | null
+  /** SAME, GROUP or SUM = matched to the statement; NEAR = same value on another day; null = no pair. */
+  statementMatch?: 'SAME' | 'GROUP' | 'SUM' | 'NEAR' | null
+}
+
+export type DifferenceKind = 'TIMING' | 'CORRECT' | 'JUSTIFIED' | 'STATEMENT_ONLY'
+
+/** A difference between the CIGAM and the bank explained by the user; amount = effect on the day (CIGAM − bank). */
+export interface FinanceDifference {
+  id: number
+  day: string
+  otherDay: string | null
+  amount: number
+  kind: DifferenceKind
+  kindLabel: string
+  description: string
+  memo: string | null
+  ownAccount: string | null
+  account: string | null
+  ruleText: string | null
+  corrected: boolean
+  pending: boolean
+  updatedBy: string | null
+  updatedAt: string | null
+}
+
+export interface FinanceDifferenceInput {
+  holderId: number
+  competence: string
+  day: string
+  otherDay?: string | null
+  amount: number
+  kind: DifferenceKind
+  description?: string | null
+  memo?: string | null
+  account?: string | null
+  corrected?: boolean
+}
+
+export interface StatementDayCheck {
+  day: string
+  cigam: number
+  statement: number
+  difference: number
+  explained: number
+  residual: number
+  accumulated: number
+  unmatchedEntries: number
+  unmatchedLines: number
+}
+
+export interface TimingSuggestion {
+  day: string
+  otherDay: string
+  amount: number
+  reason: string
+}
+
+export interface StatementCheck {
+  hasOfx: boolean
+  hasCigam: boolean
+  cigam: number
+  statement: number
+  difference: number
+  residual: number
+  pendingDays: number
+  pendingDifferences: number
+  entries: number
+  matchedEntries: number
+  lines: number
+  matchedLines: number
+  days: StatementDayCheck[]
+  suggestions: TimingSuggestion[]
+  differences: FinanceDifference[]
+}
+
+export interface StatementDayEntry {
+  id: number
+  lineNo: number
+  history: string | null
+  payee: string | null
+  historyCode: string | null
+  unit: string | null
+  amount: number
+}
+
+export interface StatementDayLine {
+  lineNo: number
+  memo: string | null
+  amount: number
+  ruleText: string | null
+  ruleAccount: string | null
+  explainedBy: number | null
+}
+
+export interface StatementDay {
+  day: string
+  entries: StatementDayEntry[]
+  lines: StatementDayLine[]
+  matchedEntries: number
+  matchedLines: number
+  withoutBank: StatementDayEntry[]
 }
 
 export interface FinanceEntryInput {

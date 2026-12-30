@@ -13,6 +13,8 @@ import type {
   Supplier,
   SupplierInput,
   FinanceCigamReport,
+  FinanceDifference,
+  FinanceDifferenceInput,
   FinanceEntry,
   FinanceEntryInput,
   FinanceHolder,
@@ -72,6 +74,8 @@ import type {
   PlanLimits, UsageSummary,
   User,
   UserInput,
+  StatementCheck,
+  StatementDay,
 } from './types'
 
 export const authApi = {
@@ -326,6 +330,14 @@ export const financeApi = {
   entries: (holderId: number, competence: string) =>
     request<FinanceEntry[]>('GET', `/api/finance/entries?holderId=${holderId}&competence=${competence}`),
   updateEntry: (id: number, input: FinanceEntryInput) => request<FinanceEntry>('PUT', `/api/finance/entries/${id}`, input),
+  statementCheck: (holderId: number, competence: string) =>
+    request<StatementCheck>('GET', `/api/finance/statement-check?holderId=${holderId}&competence=${competence}`),
+  statementDay: (holderId: number, competence: string, day: string) =>
+    request<StatementDay>('GET', `/api/finance/statement-check/day?holderId=${holderId}&competence=${competence}&day=${day}`),
+  createDifference: (input: FinanceDifferenceInput) => request<FinanceDifference>('POST', '/api/finance/differences', input),
+  updateDifference: (id: number, input: FinanceDifferenceInput) =>
+    request<FinanceDifference>('PUT', `/api/finance/differences/${id}`, input),
+  deleteDifference: (id: number) => request<void>('DELETE', `/api/finance/differences/${id}`),
   importOfx: (holderId: number, competence: string, fileName: string, content: string) =>
     request<FinanceOfxReport>('POST', '/api/finance/import-ofx', { holderId, competence, fileName, content }),
   /** An `.xlsx` goes in Base64 (`base64` true); a CSV as text. */

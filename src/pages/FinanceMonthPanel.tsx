@@ -26,6 +26,7 @@ import { onlyDigits } from "../lib/text";
 import { useLoad } from "../lib/useLoad";
 import { AdvancedToggle, FilterRow } from "./ClosingPage";
 import { companyDetails, companyOption, infoOf } from "../lib/companyInfo";
+import { StatementSection } from "./FinanceStatementSection";
 
 // Controle Financeira, phase 3 (28/12/2026): the month of a holder. The OFX and the CIGAM export are imported here,
 // each entry gets its company (unit, or the counterpart in the finance company's unit) and the summary shows the
@@ -81,10 +82,11 @@ async function readBase64(file: File): Promise<string> {
 
 interface PanelProps {
   setup: FinanceSetup;
-  section: "summary" | "entries";
+  section: "summary" | "entries" | "statement";
   period: FinancePeriod;
   onPeriod: (period: FinancePeriod) => void;
   onOpenEntries: () => void;
+  onOpenStatement: () => void;
 }
 
 type View = "holder" | "company";
@@ -100,6 +102,7 @@ export function FinanceMonthPanel({
   period,
   onPeriod,
   onOpenEntries,
+  onOpenStatement,
 }: PanelProps) {
   const [view, setView] = useState<View>("holder");
   const [version, setVersion] = useState(0);
@@ -107,7 +110,7 @@ export function FinanceMonthPanel({
     (h) => h.active || h.id === period.holderId,
   );
   const holder = setup.holders.find((h) => h.id === period.holderId) ?? null;
-  const byHolder = section === "entries" || view === "holder";
+  const byHolder = section !== "summary" || view === "holder";
   const competence = period.competence.length === 7 ? period.competence : null;
 
   return (
@@ -168,12 +171,20 @@ export function FinanceMonthPanel({
           holder={holder}
           competence={competence}
           onOpenEntries={onOpenEntries}
+          onOpenStatement={onOpenStatement}
         />
       )}
       {competence && section === "summary" && view === "company" && (
         <CompanySummary
           key={competence}
           setup={setup}
+          competence={competence}
+        />
+      )}
+      {competence && section === "statement" && holder && (
+        <StatementSection
+          key={`${holder.id}-${competence}-${version}`}
+          holder={holder}
           competence={competence}
         />
       )}
@@ -435,16 +446,24 @@ function HolderSummary({
   holder,
   competence,
   onOpenEntries,
+  onOpenStatement,
 }: {
   setup: FinanceSetup;
   holder: FinanceHolder;
   competence: string;
   onOpenEntries: () => void;
+  onOpenStatement: () => void;
 }) {
   const month = useLoad(
     () => financeApi.month(holder.id, competence),
     [holder.id, competence],
   );
+  const statement = useLoad(
+    () => financeApi.statementCheck(holder.id, competence).catch(() => null),
+    [holder.id, competence],
+  );
+  const st = statement.data;
+  const statementOpen = st ? st.pendingDays + st.pendingDifferences : 0;
   if (month.error)
     return <ErrorBanner message={month.error} onRetry={month.reload} />;
   if (!month.data) return <Loading />;
@@ -567,6 +586,13 @@ function HolderSummary({
                 items={m.cigam ? m.pendingEntries.toLocaleString("pt-BR") : "—"}
                 done={!!m.cigam && m.pendingEntries === 0}
                 onClick={m.pendingEntries > 0 ? onOpenEntries : undefined}
+              />
+              <Step
+                label="Conferir com o extrato"
+                items={st && st.hasOfx && st.hasCigam ? statementOpen.toLocaleString("pt-BR") : "—"}
+                done={!!st && st.hasOfx && st.hasCigam && statementOpen === 0}
+                title={st && statementOpen > 0 ? `${st.pendingDays} dias com diferença a explicar · ${st.pendingDifferences} explicações pendentes` : undefined}
+                onClick={onOpenStatement}
               />
             </tbody>
           </table>
@@ -703,6 +729,36 @@ function CompanySummary({
 
 const PAGE = 100;
 type Situation = "" | "ok" | "pending" | "edited";
+type MatchSituation = "matched" | "near" | "none";
+
+const MATCH_LABELS: Record<MatchSituation, string> = {
+  matched: "Casado",
+  near: "Outro dia",
+  none: "Sem par",
+};
+
+const matchOf = (e: FinanceEntry): MatchSituation =>
+  e.statementMatch === "NEAR" ? "near" : e.statementMatch ? "matched" : "none";
+
+function MatchBadge({ entry }: { entry: FinanceEntry }) {
+  const m = matchOf(entry);
+  const title =
+    entry.statementMatch === "GROUP"
+      ? "Com outros lançamentos do dia contra um item do extrato"
+      : entry.statementMatch === "SUM"
+        ? "Contra a soma de itens do extrato do dia"
+        : m === "near"
+          ? "Mesmo valor no extrato, em outro dia"
+          : undefined;
+  return (
+    <span
+      className={`badge ${m === "matched" ? "badge-paid" : m === "near" ? "badge-progress" : "badge-archived"}`}
+      title={title}
+    >
+      {MATCH_LABELS[m]}
+    </span>
+  );
+}
 
 function EntriesSection({
   setup,
@@ -726,6 +782,7 @@ function EntriesSection({
   const [fromUnit, setFromUnit] = useState("");
   const [toUnit, setToUnit] = useState("");
   const [account, setAccount] = useState("");
+  const [match, setMatch] = useState("");
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<FinanceEntry | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -758,7 +815,8 @@ function EntriesSection({
       (!toUnit || e.unit === toUnit) &&
       (!account ||
         (e.debitAccount ?? "").includes(account) ||
-        (e.creditAccount ?? "").includes(account)),
+        (e.creditAccount ?? "").includes(account)) &&
+      (!match || matchOf(e) === match),
   );
   const reset = () => setPage(0);
   const chips = [
@@ -772,6 +830,10 @@ function EntriesSection({
     },
     toUnit && { label: `Unidade: ${toUnit}`, clear: () => setToUnit("") },
     account && { label: `Conta: ${account}`, clear: () => setAccount("") },
+    match && {
+      label: `Extrato: ${MATCH_LABELS[match as MatchSituation]}`,
+      clear: () => setMatch(""),
+    },
   ].filter(Boolean) as { label: string; clear: () => void }[];
   const shown = filtered.slice(page * PAGE, (page + 1) * PAGE);
   const pages = Math.ceil(filtered.length / PAGE);
@@ -786,7 +848,10 @@ function EntriesSection({
         creditAccount: next.creditAccount,
         history: next.history,
       });
-      setChanged((current) => ({ ...current, [entry.id]: saved }));
+      setChanged((current) => ({
+        ...current,
+        [entry.id]: { ...saved, statementMatch: entry.statementMatch },
+      }));
     } catch (caught) {
       setError(errorMessage(caught));
       setChanged((current) => ({ ...current }));
@@ -896,6 +961,22 @@ function EntriesSection({
               ))}
             </select>
           </Field>
+          <Field label="Extrato">
+            <select
+              value={match}
+              onChange={(e) => {
+                setMatch(e.target.value);
+                reset();
+              }}
+            >
+              <option value="">Todos</option>
+              {(Object.keys(MATCH_LABELS) as MatchSituation[]).map((k) => (
+                <option key={k} value={k}>
+                  {MATCH_LABELS[k]}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field label="Conta">
             <input
               className="registry-filter-code"
@@ -933,6 +1014,7 @@ function EntriesSection({
                   <th>Débito</th>
                   <th>Crédito</th>
                   <th className="numeric">Valor</th>
+                  <th>Extrato</th>
                   <th>Situação</th>
                   <th aria-label="Ações" />
                 </tr>
@@ -1005,6 +1087,9 @@ function EntriesSection({
                     </td>
                     <td className="numeric">{money(e.signed)}</td>
                     <td>
+                      <MatchBadge entry={e} />
+                    </td>
+                    <td>
                       {e.issue ? (
                         <span
                           className="badge badge-pending"
@@ -1028,7 +1113,7 @@ function EntriesSection({
                 ))}
                 {shown.length === 0 && (
                   <tr>
-                    <td colSpan={10} className="muted empty-row">
+                    <td colSpan={11} className="muted empty-row">
                       Nenhum lançamento encontrado.
                     </td>
                   </tr>
