@@ -63,6 +63,26 @@ export function DeleteIcon() {
   )
 }
 
+/** Divide: one line becoming two (Controle Financeira, 30/12/2026). */
+export function SplitIcon() {
+  return (
+    <Icon>
+      <path d="M4 12h6l4-5h6M14 17h6M10 12l4 5" />
+      <path d="M17 4l3 3-3 3M17 14l3 3-3 3" />
+    </Icon>
+  )
+}
+
+/** Take out of the check: a circle crossed out. */
+export function ExcludeIcon() {
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M5.6 18.4L18.4 5.6" />
+    </Icon>
+  )
+}
+
 export function PlusIcon() {
   return (
     <Icon>

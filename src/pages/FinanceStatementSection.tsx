@@ -404,7 +404,7 @@ function EntryRows({ entries }: { entries: StatementDayEntry[] }) {
     <>
       {entries.map((e) => (
         <tr key={e.id}>
-          <td className="finance-text" title={e.history ?? undefined}>
+          <td className="finance-text" title={e.excludedReason ? `Motivo: ${e.excludedReason}` : (e.history ?? undefined)}>
             {e.history ?? '—'}
           </td>
           <td className="finance-text finance-payee" title={e.payee ?? undefined}>
@@ -497,6 +497,26 @@ function DayModal({
                   </thead>
                   <tbody>
                     <EntryRows entries={d.withoutBank} />
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          {d.excluded?.length > 0 && (
+            <>
+              <h3 className="modal-subtitle">Lançamentos fora da conferência</h3>
+              <div className="table-wrapper">
+                <table className="nowrap-table statement-day-table">
+                  <thead>
+                    <tr>
+                      <th>Histórico</th>
+                      <th>Favorecido</th>
+                      <th>Unidade</th>
+                      <th className="numeric">Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <EntryRows entries={d.excluded} />
                   </tbody>
                 </table>
               </div>

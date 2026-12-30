@@ -3333,3 +3333,14 @@ button.overview-cell:hover {
 .audit-changes { width: auto; min-width: 50%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
 .audit-changes th, .audit-changes td { padding: 0.35rem 0.75rem; }
 .audit-changes td { white-space: pre-wrap; }
+
+/* Controle Financeira: dividir e tirar da conferência (30/12/2026) */
+.finance-row-off td { color: var(--muted); }
+.split-table .split-amount { width: 120px; text-align: right; }
+.split-table .split-history { width: 260px; }
+.split-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 4px; }
+.column-label-input { width: 110px; }
+.finance-entries .finance-text { max-width: 145px; }
+.finance-entries .finance-payee { max-width: 130px; }
+.finance-entries .finance-company { max-width: 130px; }
+.finance-entries .row-actions .button-icon { padding: 4px; }

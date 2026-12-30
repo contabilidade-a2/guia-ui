@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { InputHTMLAttributes } from 'react'
 
 interface SignedMoneyInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'onBlur'> {
@@ -27,6 +27,8 @@ export function SignedMoneyInput({ value, onCommit, className, ...rest }: Signed
   const [text, setText] = useState(() => format(value))
   const [lastValue, setLastValue] = useState(value)
   const [invalid, setInvalid] = useState(false)
+  // Entering the field selects the whole value, so typing replaces it (30/12/2026: the user had to erase the 0 first).
+  const justFocused = useRef(false)
 
   if (value !== lastValue) {
     setLastValue(value)
@@ -57,6 +59,15 @@ export function SignedMoneyInput({ value, onCommit, className, ...rest }: Signed
       placeholder="0,00"
       title={invalid ? 'Valor inválido: use o formato 1.234,56 (com - na frente se for negativo).' : undefined}
       onChange={(event) => setText(event.target.value.replace(/[^\d,.\-\s]/g, ''))}
+      onFocus={(event) => {
+        justFocused.current = true
+        event.currentTarget.select()
+      }}
+      onMouseUp={(event) => {
+        // The click that focused the field would otherwise drop the selection.
+        if (justFocused.current) event.preventDefault()
+        justFocused.current = false
+      }}
       onBlur={commit}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()

@@ -212,7 +212,7 @@ function AccountsSection({ summary, onChanged }: SectionProps) {
                   <th>Descrição</th>
                   {columns.map((c) => (
                     <th key={c.companyId} title={companyDetails(infoOf(c))}>
-                      {c.companyName}
+                      {c.columnLabel}
                       <span className="column-sub">{c.cnpj}</span>
                     </th>
                   ))}
@@ -791,6 +791,17 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
     return company ? (company.tradeName || company.name) : `#${id}`
   }
   const options = companies.filter((c) => !ids.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+  const dialogs = useDialogs()
+
+  async function removeColumn(id: number) {
+    const ok = await dialogs.confirm({
+      title: 'Tirar Empresa do Depara',
+      message: `${companies.find((c) => c.id === id)?.name ?? name(id)}. Os códigos já informados ficam guardados e voltam se a empresa for incluída de novo.`,
+      confirmLabel: 'Tirar',
+      danger: true,
+    })
+    if (ok) save(ids.filter((other) => other !== id))
+  }
 
   async function save(next: number[]) {
     const previous = ids
@@ -834,6 +845,7 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
           <thead>
             <tr>
               <th>Coluna</th>
+              <th>Nome na Coluna</th>
               <th>Empresa</th>
               <th>Nome fantasia</th>
               <th>CNPJ</th>
@@ -847,6 +859,9 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
             {ids.map((id, index) => (
               <tr key={id}>
                 <td>{index + 1}</td>
+                <td>
+                  <ColumnLabelInput column={summary.columns.find((c) => c.companyId === id)} companyId={id} onSaved={onChanged} onError={setError} />
+                </td>
                 <CompanyColumns company={companies.find((c) => c.id === id)} id={id} />
                 <td className="numeric">{(summary.pendingByCompany[id] ?? 0).toLocaleString('pt-BR')}</td>
                 <td className="row-actions">
@@ -856,7 +871,7 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
                   <IconButton label="Descer" disabled={index === ids.length - 1} onClick={() => move(index, 1)}>
                     <ArrowDownIcon />
                   </IconButton>
-                  <IconButton label={`Tirar ${name(id)}`} danger onClick={() => save(ids.filter((other) => other !== id))}>
+                  <IconButton label={`Tirar ${name(id)}`} danger onClick={() => removeColumn(id)}>
                     <DeleteIcon />
                   </IconButton>
                 </td>
@@ -864,7 +879,7 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
             ))}
             {ids.length === 0 && (
               <tr>
-                <td colSpan={8} className="muted empty-row">
+                <td colSpan={9} className="muted empty-row">
                   Nenhuma empresa com coluna.
                 </td>
               </tr>
@@ -873,6 +888,51 @@ function ColumnsSection({ summary, companies, onChanged }: SectionProps & { comp
         </table>
       </div>
     </>
+  )
+}
+
+/** The short name in the title of the company's Depara column; empty = the first word of the name (30/12/2026). */
+function ColumnLabelInput({ column, companyId, onSaved, onError }: {
+  column: RegistryColumn | undefined
+  companyId: number
+  onSaved: () => void
+  onError: (message: string | null) => void
+}) {
+  const saved = column?.label ?? ''
+  const [text, setText] = useState(saved)
+  const [last, setLast] = useState(saved)
+  if (saved !== last) {
+    setLast(saved)
+    setText(saved)
+  }
+  if (!column) return <span className="muted">—</span>
+  const firstWord = column.companyName.trim().split(/\s+/)[0]
+  async function commit() {
+    const value = text.trim()
+    if (value === saved) return
+    onError(null)
+    try {
+      await registersApi.saveColumnLabel(companyId, value)
+      onSaved()
+    } catch (caught) {
+      onError(errorMessage(caught))
+      setText(saved)
+    }
+  }
+  return (
+    <input
+      className="column-label-input"
+      value={text}
+      maxLength={40}
+      placeholder={firstWord}
+      aria-label="Nome na coluna"
+      title="Vazio: a primeira palavra do nome da empresa"
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+      }}
+    />
   )
 }
 

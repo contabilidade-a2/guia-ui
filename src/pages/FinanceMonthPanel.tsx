@@ -9,9 +9,11 @@ import type {
   FinanceOfxReport,
   FinanceParticipant,
   FinanceSetup,
+  FinanceEntryPartInput,
 } from "../api/types";
 import { useDialogs } from "../components/dialogContext";
-import { EditIcon, IconButton } from "../components/icons";
+import { DeleteIcon, EditIcon, ExcludeIcon, IconButton, SplitIcon } from "../components/icons";
+import { CurrencyInput } from "../components/CurrencyInput";
 import { MonthInput } from "../components/MonthInput";
 import {
   ErrorBanner,
@@ -728,7 +730,7 @@ function CompanySummary({
 // ---------- entries ----------
 
 const PAGE = 100;
-type Situation = "" | "ok" | "pending" | "edited";
+type Situation = "" | "ok" | "pending" | "edited" | "split" | "excluded";
 type MatchSituation = "matched" | "near" | "none";
 
 const MATCH_LABELS: Record<MatchSituation, string> = {
@@ -741,6 +743,7 @@ const matchOf = (e: FinanceEntry): MatchSituation =>
   e.statementMatch === "NEAR" ? "near" : e.statementMatch ? "matched" : "none";
 
 function MatchBadge({ entry }: { entry: FinanceEntry }) {
+  if (entry.excluded) return <span className="muted">—</span>;
   const m = matchOf(entry);
   const title =
     entry.statementMatch === "GROUP"
@@ -785,7 +788,9 @@ function EntriesSection({
   const [match, setMatch] = useState("");
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<FinanceEntry | null>(null);
+  const [splitting, setSplitting] = useState<FinanceEntry | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const dialogs = useDialogs();
 
   const all = useMemo(
     () => (entries.data ?? []).map((e) => changed[e.id] ?? e),
@@ -804,10 +809,14 @@ function EntriesSection({
       (!participant || String(e.participantId) === participant) &&
       (!situation ||
         (situation === "pending"
-          ? e.issue !== null
+          ? e.issue !== null && !e.excluded
           : situation === "ok"
-            ? e.issue === null
-            : e.edited)) &&
+            ? e.issue === null && !e.excluded
+            : situation === "split"
+              ? e.parts.length > 0
+              : situation === "excluded"
+                ? e.excluded
+                : e.edited)) &&
       (!search ||
         plain(`${e.history ?? ""} ${e.payee ?? ""}`).includes(search)) &&
       (!unitChanged || (unitChanged === "yes") === e.unitChanged) &&
@@ -859,6 +868,43 @@ function EntriesSection({
     }
   }
 
+  function keep(entry: FinanceEntry, saved: FinanceEntry) {
+    setChanged((current) => ({
+      ...current,
+      [entry.id]: { ...saved, statementMatch: saved.excluded ? null : entry.statementMatch },
+    }));
+  }
+
+  async function toggleExclusion(entry: FinanceEntry) {
+    setError(null);
+    if (entry.excluded) {
+      const ok = await dialogs.confirm({
+        title: "Voltar à Conferência",
+        message: `${dayLabel(entry.postedOn)} · ${entry.history ?? ""} · ${money(entry.signed)}`,
+        confirmLabel: "Voltar",
+      });
+      if (!ok) return;
+      try {
+        keep(entry, await financeApi.excludeEntry(entry.id, false, null));
+      } catch (caught) {
+        setError(errorMessage(caught));
+      }
+      return;
+    }
+    const reason = await dialogs.prompt({
+      title: "Tirar da Conferência",
+      message: `${dayLabel(entry.postedOn)} · ${entry.history ?? ""} · ${money(entry.signed)}`,
+      label: "Motivo",
+      confirmLabel: "Tirar",
+    });
+    if (reason === null) return;
+    try {
+      keep(entry, await financeApi.excludeEntry(entry.id, true, reason));
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
+  }
+
   if (entries.error)
     return <ErrorBanner message={entries.error} onRetry={entries.reload} />;
   if (!entries.data) return <Loading />;
@@ -894,6 +940,8 @@ function EntriesSection({
             <option value="ok">OK</option>
             <option value="pending">Pendente</option>
             <option value="edited">Corrigidos</option>
+            <option value="split">Divididos</option>
+            <option value="excluded">Fora da conferência</option>
           </select>
         </Field>
         <Field label="Histórico ou favorecido">
@@ -1021,7 +1069,7 @@ function EntriesSection({
               </thead>
               <tbody>
                 {shown.map((e) => (
-                  <tr key={e.id}>
+                  <tr key={e.id} className={e.excluded ? "finance-row-off" : undefined}>
                     <td>{dayLabel(e.postedOn)}</td>
                     <td className="finance-text" title={e.history ?? undefined}>
                       {e.history ?? "—"}
@@ -1069,7 +1117,20 @@ function EntriesSection({
                           : undefined
                       }
                     >
-                      {name(e.participantId) ?? "—"}
+                      {e.parts.length > 0 ? (
+                        <button
+                          type="button"
+                          className="link-button"
+                          title={e.parts
+                            .map((p) => `${p.unit} · ${name(p.participantId) ?? "—"} · ${money(Math.abs(p.amount))}`)
+                            .join("\n")}
+                          onClick={() => setSplitting(e)}
+                        >
+                          Dividido em {e.parts.length}
+                        </button>
+                      ) : (
+                        (name(e.participantId) ?? "—")
+                      )}
                     </td>
                     <td>
                       <AccountCell
@@ -1090,7 +1151,14 @@ function EntriesSection({
                       <MatchBadge entry={e} />
                     </td>
                     <td>
-                      {e.issue ? (
+                      {e.excluded ? (
+                        <span
+                          className="badge badge-archived"
+                          title={`Fora da conferência${e.excludedReason ? `: ${e.excludedReason}` : ""}`}
+                        >
+                          Retirado
+                        </span>
+                      ) : e.issue ? (
                         <span
                           className="badge badge-pending"
                           title={e.issueMessage ?? undefined}
@@ -1107,6 +1175,19 @@ function EntriesSection({
                         onClick={() => setEditing(e)}
                       >
                         <EditIcon />
+                      </IconButton>
+                      <IconButton
+                        label={e.parts.length > 0 ? "Ver divisão" : "Dividir"}
+                        disabled={e.excluded}
+                        onClick={() => setSplitting(e)}
+                      >
+                        <SplitIcon />
+                      </IconButton>
+                      <IconButton
+                        label={e.excluded ? "Voltar à conferência" : "Tirar da conferência"}
+                        onClick={() => toggleExclusion(e)}
+                      >
+                        <ExcludeIcon />
                       </IconButton>
                     </td>
                   </tr>
@@ -1148,6 +1229,23 @@ function EntriesSection({
             </button>
           </div>
         </div>
+      )}
+      {splitting && (
+        <SplitForm
+          entry={splitting}
+          units={units}
+          bankAccount={holder.cigamAccount}
+          companyOf={(unit) => {
+            const u = setup.units.find((x) => x.code === unit);
+            return u ? name(u.participantId) ?? "Fora do controle" : null;
+          }}
+          onClose={() => setSplitting(null)}
+          onSave={async (parts) => {
+            const saved = await financeApi.splitEntry(splitting.id, parts);
+            keep(splitting, saved);
+            setSplitting(null);
+          }}
+        />
       )}
       {editing && (
         <HistoryForm
@@ -1192,6 +1290,200 @@ function AccountCell({
         onSave(text || null).catch(() => setText(value ?? ""));
       }}
     />
+  );
+}
+
+interface PartDraft {
+  amount: string;
+  unit: string;
+  account: string;
+  history: string;
+}
+
+/**
+ * Divides an entry into parts (30/12/2026): each part has its value, its unit (which gives the company) and, if it
+ * changes, the counterpart account and the history. The bank side stays the entry's; the parts add up to the value.
+ */
+function SplitForm({
+  entry,
+  units,
+  bankAccount,
+  companyOf,
+  onClose,
+  onSave,
+}: {
+  entry: FinanceEntry;
+  units: string[];
+  bankAccount: string | null;
+  companyOf: (unit: string) => string | null;
+  onClose: () => void;
+  onSave: (parts: FinanceEntryPartInput[]) => Promise<void>;
+}) {
+  const bankDebit = entry.debitAccount === bankAccount;
+  const counterpart = bankDebit ? entry.creditAccount : entry.debitAccount;
+  const [parts, setParts] = useState<PartDraft[]>(() =>
+    entry.parts.length > 0
+      ? entry.parts.map((p) => ({
+          amount: p.amount.toFixed(2),
+          unit: p.unit,
+          account: p.counterpartAccount ?? "",
+          history: p.history ?? "",
+        }))
+      : [
+          { amount: entry.amount.toFixed(2), unit: entry.unit ?? "", account: "", history: "" },
+          { amount: "", unit: "", account: "", history: "" },
+        ],
+  );
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const cents = (text: string) => Math.round(Number(text || "0") * 100);
+  const left = Math.round(entry.amount * 100) - parts.reduce((sum, p) => sum + cents(p.amount), 0);
+  const change = (i: number, patch: Partial<PartDraft>) =>
+    setParts((current) => current.map((p, n) => (n === i ? { ...p, ...patch } : p)));
+
+  async function send(list: FinanceEntryPartInput[]) {
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(list);
+    } catch (caught) {
+      setError(errorMessage(caught));
+      setSaving(false);
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    send(
+      parts.map((p) => ({
+        amount: Number(p.amount || "0"),
+        unit: p.unit,
+        counterpartAccount: p.account || null,
+        history: p.history.trim() || null,
+      })),
+    );
+  }
+
+  return (
+    <Modal
+      title={`Dividir Lançamento de ${dayLabel(entry.postedOn)} · ${money(entry.signed)}`}
+      onClose={onClose}
+      wide
+    >
+      <form className="form" onSubmit={submit}>
+        <p className="muted small">
+          {entry.history ?? "—"}
+          {entry.payee ? ` · ${entry.payee}` : ""}
+        </p>
+        <ErrorBanner message={error} />
+        <div className="table-wrapper">
+          <table className="nowrap-table split-table">
+            <thead>
+              <tr>
+                <th>Parte</th>
+                <th className="numeric">Valor</th>
+                <th>Unidade</th>
+                <th>Empresa</th>
+                <th>Conta ({bankDebit ? "crédito" : "débito"})</th>
+                <th>Histórico</th>
+                <th aria-label="Ações" />
+              </tr>
+            </thead>
+            <tbody>
+              {parts.map((p, i) => (
+                <tr key={i}>
+                  <td>{i + 1}</td>
+                  <td>
+                    <CurrencyInput
+                      className="split-amount"
+                      aria-label={`Valor da parte ${i + 1}`}
+                      value={p.amount}
+                      onChange={(amount) => change(i, { amount })}
+                    />
+                  </td>
+                  <td>
+                    <select
+                      className="finance-unit"
+                      aria-label={`Unidade da parte ${i + 1}`}
+                      value={p.unit}
+                      onChange={(e) => change(i, { unit: e.target.value })}
+                    >
+                      <option value="">—</option>
+                      {units.map((u) => (
+                        <option key={u}>{u}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="finance-text">{(p.unit && companyOf(p.unit)) || "—"}</td>
+                  <td>
+                    <input
+                      className="registry-code finance-account"
+                      inputMode="numeric"
+                      aria-label={`Conta da parte ${i + 1}`}
+                      placeholder={counterpart ?? ""}
+                      value={p.account}
+                      onChange={(e) => change(i, { account: onlyDigits(e.target.value).slice(0, 20) })}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="split-history"
+                      aria-label={`Histórico da parte ${i + 1}`}
+                      placeholder={entry.history ?? ""}
+                      maxLength={300}
+                      value={p.history}
+                      onChange={(e) => change(i, { history: e.target.value })}
+                    />
+                  </td>
+                  <td className="row-actions">
+                    <IconButton
+                      label={`Tirar a parte ${i + 1}`}
+                      danger
+                      disabled={parts.length <= 2}
+                      onClick={() => setParts((current) => current.filter((_, n) => n !== i))}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="split-footer">
+          <button
+            type="button"
+            className="button button-small"
+            onClick={() =>
+              setParts((current) => [
+                ...current,
+                { amount: left > 0 ? (left / 100).toFixed(2) : "", unit: "", account: "", history: "" },
+              ])
+            }
+          >
+            Incluir parte
+          </button>
+          <span className={left === 0 ? "badge badge-paid" : "badge badge-pending"}>
+            {left === 0
+              ? `Soma ${money(entry.amount)}`
+              : `${left > 0 ? "Falta" : "Sobra"} ${money(Math.abs(left) / 100)}`}
+          </span>
+        </div>
+        <div className="form-actions">
+          {entry.parts.length > 0 && (
+            <button type="button" className="button button-danger" disabled={saving} onClick={() => send([])}>
+              Desfazer divisão
+            </button>
+          )}
+          <button type="button" className="button" onClick={onClose}>
+            Cancelar
+          </button>
+          <button type="submit" className="button button-primary" disabled={saving || left !== 0}>
+            {saving ? "Salvando…" : "Salvar"}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

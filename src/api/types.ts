@@ -780,6 +780,30 @@ export interface FinanceEntry {
   editedAt: string | null
   /** SAME, GROUP or SUM = matched to the statement; NEAR = same value on another day; null = no pair. */
   statementMatch?: 'SAME' | 'GROUP' | 'SUM' | 'NEAR' | null
+  /** Taken out of the control (30/12/2026): counts in no balance and in no check. */
+  excluded: boolean
+  excludedReason: string | null
+  /** The parts of a divided entry, each with its company; empty when not divided. */
+  parts: FinanceEntryPart[]
+}
+
+export interface FinanceEntryPart {
+  amount: number
+  unit: string
+  counterpartAccount: string | null
+  history: string | null
+  movement: number
+  participantId: number | null
+  outsideControl: boolean
+  issue: FinanceEntryIssue | null
+  issueMessage: string | null
+}
+
+export interface FinanceEntryPartInput {
+  amount: number
+  unit: string
+  counterpartAccount: string | null
+  history: string | null
 }
 
 export type DifferenceKind = 'TIMING' | 'CORRECT' | 'JUSTIFIED' | 'STATEMENT_ONLY'
@@ -861,6 +885,7 @@ export interface StatementDayEntry {
   historyCode: string | null
   unit: string | null
   amount: number
+  excludedReason?: string | null
 }
 
 export interface StatementDayLine {
@@ -879,6 +904,8 @@ export interface StatementDay {
   matchedEntries: number
   matchedLines: number
   withoutBank: StatementDayEntry[]
+  /** Taken out of the control: shown, compared with nothing. */
+  excluded: StatementDayEntry[]
 }
 
 export interface FinanceEntryInput {
@@ -922,6 +949,9 @@ export interface RegistryColumn {
   cnpj: string
   cigamCode: string | null
   dominioCode: string | null
+  /** Title of the column in the Depara: the label chosen, else the first word of the name (30/12/2026). */
+  columnLabel: string
+  label: string | null
 }
 
 export interface RegistrySummary {

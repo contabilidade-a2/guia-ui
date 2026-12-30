@@ -17,6 +17,7 @@ import type {
   FinanceDifferenceInput,
   FinanceEntry,
   FinanceEntryInput,
+  FinanceEntryPartInput,
   FinanceHolder,
   FinanceHolderBalance,
   FinanceMonth,
@@ -330,6 +331,10 @@ export const financeApi = {
   entries: (holderId: number, competence: string) =>
     request<FinanceEntry[]>('GET', `/api/finance/entries?holderId=${holderId}&competence=${competence}`),
   updateEntry: (id: number, input: FinanceEntryInput) => request<FinanceEntry>('PUT', `/api/finance/entries/${id}`, input),
+  splitEntry: (id: number, parts: FinanceEntryPartInput[]) =>
+    request<FinanceEntry>('PUT', `/api/finance/entries/${id}/split`, { parts }),
+  excludeEntry: (id: number, excluded: boolean, reason: string | null) =>
+    request<FinanceEntry>('PUT', `/api/finance/entries/${id}/exclusion`, { excluded, reason }),
   statementCheck: (holderId: number, competence: string) =>
     request<StatementCheck>('GET', `/api/finance/statement-check?holderId=${holderId}&competence=${competence}`),
   statementDay: (holderId: number, competence: string, day: string) =>
@@ -356,6 +361,8 @@ const query = (params: Record<string, string | number | null | undefined>) => {
 export const registersApi = {
   summary: () => request<RegistrySummary>('GET', '/api/registers/summary'),
   saveColumns: (companyIds: number[]) => request<RegistryColumn[]>('PUT', '/api/registers/columns', { companyIds }),
+  saveColumnLabel: (companyId: number, label: string) =>
+    request<RegistryColumn>('PUT', `/api/registers/columns/${companyId}/label`, { label }),
   chartAccounts: (filters: { text?: string; pendingFor?: number | null; page: number; size: number }) =>
     request<Page<ChartAccount>>('GET', `/api/registers/chart-accounts${query(filters)}`),
   createChartAccount: (input: ChartAccountInput) => request<ChartAccount>('POST', '/api/registers/chart-accounts', input),
