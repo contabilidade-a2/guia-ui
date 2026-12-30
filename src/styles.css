@@ -1804,6 +1804,22 @@ button.calendar-selected:hover {
   box-shadow: 0 24px 64px rgb(0 0 0 / 18%);
 }
 
+.modal.modal-wide {
+  max-width: 1080px;
+}
+
+.finance-batch input[inputmode='numeric'] {
+  width: 7.5rem;
+}
+
+.finance-batch input:not([type='checkbox']):not([inputmode]) {
+  width: 11rem;
+}
+
+.finance-batch td.field-error {
+  white-space: normal;
+}
+
 .modal-header {
   display: flex;
   align-items: center;

@@ -320,15 +320,22 @@ function holderAccountsLabel(participant: FinanceParticipant, setup: FinanceSetu
 
 function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { companies: Company[] }) {
   const [editing, setEditing] = useState<FinanceParticipant | 'new' | null>(null)
+  const [adding, setAdding] = useState(false)
   const { error, remove } = useRemove()
   const finance = financeName(setup)
+  const hasFinance = setup.participants.some((p) => p.financeCompany)
 
   return (
     <>
       <ErrorBanner message={error} />
       <div className="card filters finance-toolbar">
-        <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
-          Incluir empresa
+        {!hasFinance && (
+          <button type="button" className="button" onClick={() => setEditing('new')}>
+            Incluir financeira
+          </button>
+        )}
+        <button type="button" className="button button-primary" onClick={() => setAdding(true)}>
+          Incluir empresas
         </button>
       </div>
       <div className="card table-wrapper">
@@ -393,6 +400,18 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
           </tbody>
         </table>
       </div>
+      {adding && (
+        <ParticipantsBatchForm
+          setup={setup}
+          companies={companies}
+          onClose={() => setAdding(false)}
+          onChanged={onChanged}
+          onSaved={() => {
+            setAdding(false)
+            onChanged()
+          }}
+        />
+      )}
       {editing && (
         <ParticipantForm
           participant={editing === 'new' ? null : editing}
@@ -406,6 +425,179 @@ function ParticipantsSection({ setup, companies, onChanged }: SectionProps & { c
         />
       )}
     </>
+  )
+}
+
+/** The head office of each CNPJ root (branch 0001, else the lowest branch), with how many units the root has. */
+function headOffices(companies: Company[]): { company: Company; units: number }[] {
+  const roots = new Map<string, Company[]>()
+  for (const c of companies) roots.set(c.cnpj.slice(0, 8), [...(roots.get(c.cnpj.slice(0, 8)) ?? []), c])
+  return [...roots.values()]
+    .map((group) => ({ company: [...group].sort((a, b) => a.cnpj.localeCompare(b.cnpj))[0], units: group.length }))
+    .sort((a, b) => (a.company.tradeName ?? a.company.name).localeCompare(b.company.tradeName ?? b.company.name, 'pt-BR'))
+}
+
+interface BatchRow {
+  checked: boolean
+  accountInFinance: string
+  financeAccount: string
+  cigam: string
+  error: string | null
+}
+
+interface BatchFormProps {
+  setup: FinanceSetup
+  companies: Company[]
+  onClose: () => void
+  onChanged: () => void
+  onSaved: () => void
+}
+
+/** Several head offices at once (asked on 30/12/2026): one line each, saved one after the other; a line the server
+ *  refuses stays open with its message, the saved ones leave the list. */
+function ParticipantsBatchForm({ setup, companies, onClose, onChanged, onSaved }: BatchFormProps) {
+  const takenRoots = new Set(
+    setup.participants.map((p) => companies.find((c) => c.id === p.companyId)?.cnpj.slice(0, 8)).filter(Boolean),
+  )
+  const [candidates, setCandidates] = useState(() => headOffices(companies.filter((c) => c.active)).filter((h) => !takenRoots.has(h.company.cnpj.slice(0, 8))))
+  const [rows, setRows] = useState<Record<number, BatchRow>>({})
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const finance = financeName(setup)
+  const row = (id: number): BatchRow => rows[id] ?? { checked: false, accountInFinance: '', financeAccount: '', cigam: '', error: null }
+  const edit = (id: number, change: Partial<BatchRow>) =>
+    setRows((current) => ({ ...current, [id]: { ...row(id), ...current[id], ...change, ...(change.checked === undefined ? { checked: true } : {}) } }))
+  const chosen = candidates.filter((h) => row(h.company.id).checked)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    const missing = chosen.find((h) => !row(h.company.id).accountInFinance || !row(h.company.id).financeAccount)
+    if (missing) {
+      setError(`Preencha as duas contas de ${missing.company.tradeName ?? missing.company.name}.`)
+      return
+    }
+    setSaving(true)
+    const saved: number[] = []
+    for (const h of chosen) {
+      const r = row(h.company.id)
+      try {
+        await financeApi.createParticipant({
+          companyId: h.company.id,
+          financeCompany: false,
+          accountInFinance: r.accountInFinance,
+          financeAccount: r.financeAccount,
+          active: true,
+          holderAccounts: [],
+          cigamAccounts: r.cigam.split(/[,;\s]+/).map((code) => code.trim()).filter(Boolean),
+        })
+        saved.push(h.company.id)
+      } catch (caught) {
+        setRows((current) => ({ ...current, [h.company.id]: { ...r, error: errorMessage(caught) } }))
+      }
+    }
+    setSaving(false)
+    if (saved.length === chosen.length) {
+      onSaved()
+      return
+    }
+    setCandidates((current) => current.filter((h) => !saved.includes(h.company.id)))
+    if (saved.length) onChanged()
+    setError(saved.length ? `${saved.length} incluída(s). Corrija as linhas abaixo.` : 'Nenhuma empresa incluída. Corrija as linhas abaixo.')
+  }
+
+  return (
+    <Modal title="Incluir Empresas" onClose={onClose} wide>
+      <form className="form" onSubmit={submit}>
+        <ErrorBanner message={error} />
+        <div className="table-wrapper">
+          <table className="nowrap-table finance-batch">
+            <thead>
+              <tr>
+                <th aria-label="Incluir" />
+                <th>Matriz</th>
+                <th>CNPJ</th>
+                <th>Cód. Domínio</th>
+                <th>Conta na {finance}</th>
+                <th>Conta da {finance} na empresa</th>
+                <th title={`Nos lançamentos da unidade da ${finance}, a contrapartida numa destas contas leva o lançamento para esta empresa.`}>
+                  Contas no Cigam
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {candidates.map(({ company, units }) => {
+                const r = row(company.id)
+                return [
+                  <tr key={company.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Incluir ${company.name}`}
+                        checked={r.checked}
+                        onChange={(e) => edit(company.id, { checked: e.target.checked })}
+                      />
+                    </td>
+                    <td title={company.name}>
+                      {company.tradeName ?? company.name}
+                      {units > 1 && <span className="muted"> · {units} unidades</span>}
+                    </td>
+                    <td>{company.formattedCnpj}</td>
+                    <td>{company.dominioCode ?? dash}</td>
+                    <td>
+                      <input
+                        inputMode="numeric"
+                        aria-label={`Conta na ${finance}`}
+                        value={r.accountInFinance}
+                        onChange={(e) => edit(company.id, { accountInFinance: accountDigits(e.target.value) })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        inputMode="numeric"
+                        aria-label={`Conta da ${finance} na empresa`}
+                        value={r.financeAccount}
+                        onChange={(e) => edit(company.id, { financeAccount: accountDigits(e.target.value) })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        aria-label="Contas no Cigam"
+                        value={r.cigam}
+                        onChange={(e) => edit(company.id, { cigam: e.target.value.replace(/[^0-9,; ]/g, '') })}
+                      />
+                    </td>
+                  </tr>,
+                  r.error && (
+                    <tr key={`${company.id}-error`}>
+                      <td />
+                      <td colSpan={6} className="field-error">
+                        {r.error}
+                      </td>
+                    </tr>
+                  ),
+                ]
+              })}
+              {candidates.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="muted empty-row">
+                    Todas as matrizes ativas já estão no controle.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="form-actions">
+          <button type="button" className="button" onClick={onClose}>
+            Cancelar
+          </button>
+          <button type="submit" className="button button-primary" disabled={saving || chosen.length === 0}>
+            {saving ? 'Salvando…' : chosen.length > 1 ? `Incluir ${chosen.length} empresas` : 'Incluir'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 
