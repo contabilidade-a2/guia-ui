@@ -1578,23 +1578,6 @@ function compareClosingCompanies(
 /** "Pendentes e divergentes" is the panel's default: what still needs attention. */
 type StatusFilter = 'OPEN' | 'ALL' | BalanceStatus
 
-function countByStatus(rows: HolderBalance[]): Record<BalanceStatus, number> {
-  const counts: Record<BalanceStatus, number> = { PENDING: 0, DIVERGENT: 0, OK: 0, NO_MOVEMENT: 0 }
-  rows.forEach((row) => counts[row.status]++)
-  return counts
-}
-
-const COUNT_LABELS: Record<BalanceStatus, [string, string]> = {
-  DIVERGENT: ['divergente', 'divergentes'],
-  PENDING: ['pendente', 'pendentes'],
-  OK: ['OK', 'OK'],
-  NO_MOVEMENT: ['sem movimento', 'sem movimento'],
-}
-
-function countLabel(status: BalanceStatus, count: number): string {
-  return `${count} ${COUNT_LABELS[status][count === 1 ? 0 : 1]}`
-}
-
 /** Cents, to add money without floating-point drift. */
 const cents = (value: number | null) => (value === null ? 0 : Math.round(value * 100))
 
@@ -1641,19 +1624,6 @@ function BalanceTotals({ rows }: { rows: HolderBalance[] }) {
   )
 }
 
-function StatusCounts({ rows }: { rows: HolderBalance[] }) {
-  const counts = countByStatus(rows)
-  return (
-    <span className="closing-counts">
-      {STATUS_ORDER.filter((status) => counts[status] > 0).map((status) => (
-        <span key={status} className={`badge ${BALANCE_STATUS_BADGES[status]}`}>
-          {countLabel(status, counts[status])}
-        </span>
-      ))}
-    </span>
-  )
-}
-
 /** The balances of the bank holders (the balance task), in their own tab, for the month and company chosen on screen. */
 function BalancePanel({ period, canImport }: { period: Period; canImport: boolean }) {
   const [importing, setImporting] = useState(false)
@@ -1676,6 +1646,11 @@ function BalancePanel({ period, canImport }: { period: Period; canImport: boolea
   const balances = useLoad(
     () => (valid ? closingApi.balances(companyId, competence) : Promise.resolve([])),
     [companyId, competence],
+  )
+  // The same strip of recent months as the Fechamento (asked on 30/12/2026, for the two tabs to match).
+  const months = useLoad(
+    () => (companyId ? closingApi.recentMonths(companyId) : Promise.resolve([])),
+    [companyId, balances.data],
   )
 
   // A new load (another month or company) replaces the rows edited on screen.
@@ -1774,6 +1749,9 @@ function BalancePanel({ period, canImport }: { period: Period; canImport: boolea
               : undefined
           }
         />
+        {months.data && months.data.length > 0 && (
+          <RecentMonths months={months.data} current={competence} onSelect={period.setCompetence} />
+        )}
         {advancedOpen && (
           <div className="filters-advanced filters-advanced-holders">
             <HolderFilterFields
@@ -1793,7 +1771,6 @@ function BalancePanel({ period, canImport }: { period: Period; canImport: boolea
             <strong>{rows.length}</strong> {rows.length === 1 ? 'portador' : 'portadores'} no mês
           </div>
           <BalanceTotals rows={visible.filter((row) => row.holder.type === 'CHECKING')} />
-          <StatusCounts rows={rows} />
         </div>
       )}
       {!balances.loading && balances.data && rows.length === 0 && valid && (
@@ -1858,7 +1835,6 @@ function BalanceGroup({ title, all, shown, emptyText, onSave, sort, onSort }: Ba
         </span>
         <h2>{title}</h2>
         <span className="muted">{all.length}</span>
-        <StatusCounts rows={all} />
       </button>
       {open && (
         <div className="table-wrapper">

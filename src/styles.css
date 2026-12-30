@@ -1,19 +1,21 @@
 /* Visual style "Clean": white surfaces, hairline borders, a single teal accent, Manrope (index.html). */
 :root {
-  --bg: #fafaf9;
+  --topbar-bg: #ffffff;
+  --on-primary: #ffffff;
+  --bg: #f8f8f5;
   --surface: #ffffff;
-  --surface-muted: #f4f4f1;
-  --border: #e7e7e4;
-  --border-soft: #efefec;
-  --control-border: #d9d9d4;
+  --surface-muted: #f1f2f0;
+  --border: #e2e3df;
+  --border-soft: #eeefeb;
+  --control-border: #d3d5cf;
   --text: #18181b;
   --text-soft: #3f3f46;
   --muted: #52525b;
   --subtle: #71717a;
-  --primary: #0e6b63;
-  --primary-dark: #0a524c;
-  --primary-text: #0e5f58;
-  --primary-soft: #eef6f5;
+  --primary: #1f3d7a;
+  --primary-dark: #172f60;
+  --primary-text: #1f3d7a;
+  --primary-soft: #eaf0fa;
   --danger: #9b2219;
   --danger-strong: #c2362b;
   --danger-soft: #fdecea;
@@ -27,11 +29,12 @@
   --paid-strong: #2f7d4f;
   --paid-soft: #e3f3e8;
   --neutral-soft: #efefec;
-  --primary-hover: #0a524c;
+  --primary-hover: #172f60;
   --control-bg: #ffffff;
   --placeholder: #8a8a93;
   --paid-border: #b5dcc2;
-  --hover-bg: #f7faf9;
+  --hover-bg: #f4f6fb;
+  --tag-bg: color-mix(in srgb, var(--primary) 10%, transparent);
   --dot-neutral: #d4d4cf;
   color-scheme: light;
   --radius: 14px;
@@ -46,21 +49,23 @@
 
 /* Dark theme: the same variables with other values; chosen in the user menu (lib/theme.ts). */
 :root[data-theme='dark'] {
-  --bg: #121214;
-  --surface: #1b1b1f;
-  --surface-muted: #232328;
-  --border: #2e2e34;
-  --border-soft: #26262b;
-  --control-border: #3a3a42;
-  --text: #ececef;
-  --text-soft: #c9c9d0;
-  --muted: #a1a1aa;
-  --subtle: #8b8b95;
-  --primary: #1e8479;
-  --primary-dark: #7fd6cb;
-  --primary-text: #6fd0c4;
-  --primary-soft: #14312f;
-  --primary-hover: #249186;
+  --topbar-bg: #080c1b;
+  --on-primary: #0b1022;
+  --bg: #0b1022;
+  --surface: #121935;
+  --surface-muted: #19223f;
+  --border: #243055;
+  --border-soft: #1d284a;
+  --control-border: #33427a;
+  --text: #f4f2ea;
+  --text-soft: #dbdfea;
+  --muted: #b9c1d8;
+  --subtle: #95a0c0;
+  --primary: #e2b84b;
+  --primary-dark: #f5d886;
+  --primary-text: #e8c25e;
+  --primary-soft: #2a3152;
+  --primary-hover: #f0cb6a;
   --danger: #f2877d;
   --danger-strong: #e5594c;
   --danger-soft: #3a1f1d;
@@ -73,11 +78,11 @@
   --paid: #7fcf9c;
   --paid-strong: #3fa56a;
   --paid-soft: #16301f;
-  --neutral-soft: #2a2a30;
-  --control-bg: #202026;
-  --placeholder: #7a7a85;
+  --neutral-soft: #222b4a;
+  --control-bg: #141c3a;
+  --placeholder: #7f89a8;
   --paid-border: #2c5a3d;
-  --hover-bg: #202528;
+  --hover-bg: #182246;
   --dot-neutral: #4a4a52;
   color-scheme: dark;
 }
@@ -153,7 +158,7 @@ a:hover {
 /* ---------- layout ---------- */
 
 .topbar {
-  background: var(--surface);
+  background: var(--topbar-bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -325,8 +330,8 @@ a:hover {
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 50%;
-  background: var(--neutral-soft);
-  color: var(--text-soft);
+  background: var(--primary);
+  color: var(--on-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -477,12 +482,12 @@ a:hover {
 .button-primary {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .button-primary:hover:not(:disabled) {
   background: var(--primary-hover);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .button-danger {
@@ -654,7 +659,7 @@ input[type='radio'] {
 
 .segmented-strong button[aria-pressed='true'] {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .segmented-disabled {
@@ -1024,7 +1029,7 @@ input[type='radio'] {
 .filters-toggle-open .filters-toggle-sign,
 .filters-toggle-active .filters-toggle-sign {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 /* between the date chips and the advanced filters in use */
@@ -1183,33 +1188,33 @@ input[type='radio'] {
 }
 
 .badge-pending {
-  background: var(--pending-soft);
-  color: var(--pending);
+  background: var(--tag-bg);
+  color: var(--primary-text);
 }
 
 .badge-overdue,
 .badge-canceled {
-  background: var(--danger-soft);
+  background: var(--tag-bg);
   color: var(--danger);
 }
 
 .badge-paid {
-  background: var(--paid-soft);
+  background: var(--tag-bg);
   color: var(--paid);
 }
 
 .badge-sent {
-  background: var(--primary-soft);
-  color: var(--primary-dark);
+  background: var(--tag-bg);
+  color: var(--primary-text);
 }
 
 .badge-progress {
-  background: var(--progress-soft);
+  background: var(--tag-bg);
   color: var(--progress);
 }
 
 .badge-archived {
-  background: var(--neutral-soft);
+  background: var(--tag-bg);
   color: var(--muted);
 }
 
@@ -1290,14 +1295,23 @@ tbody tr:last-child td {
   border-radius: 4px;
 }
 
+/* thin arrow (chosen on 30/12/2026): nothing on a column at rest, a hint on hover, the direction when it sorts */
 .sort-arrow {
-  font-size: 0.85rem;
-  opacity: 0.45;
+  display: inline-flex;
+  width: 0.75rem;
+  opacity: 0;
+  transition: opacity 0.12s;
 }
 
-.sort-button-active .sort-arrow {
+.sort-button:hover .sort-arrow,
+.sort-button:focus-visible .sort-arrow {
+  opacity: 0.4;
+}
+
+.sort-button-active .sort-arrow,
+.sort-button-active:hover .sort-arrow {
   opacity: 1;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .numeric .sort-button {
@@ -1433,7 +1447,7 @@ button.calendar-cell:hover {
   margin: -0.25rem 0 0 -0.25rem;
   border-radius: 50%;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -2400,12 +2414,8 @@ td.nowrap {
   white-space: nowrap;
 }
 
-.closing-row-divergent {
-  background: var(--danger-soft);
-}
 
 .closing-difference {
-  color: var(--danger-strong);
   font-weight: 600;
 }
 
@@ -2415,9 +2425,6 @@ td.nowrap {
   font-variant-numeric: tabular-nums;
 }
 
-.money-input.negative {
-  color: var(--danger-strong);
-}
 
 .input-invalid {
   border-color: var(--danger) !important;
@@ -2505,9 +2512,6 @@ td.nowrap {
   white-space: nowrap;
 }
 
-.closing-totals .negative {
-  color: var(--danger-strong);
-}
 
 .closing-totals-caption dd {
   color: var(--muted);
@@ -2636,8 +2640,7 @@ td.nowrap {
 }
 
 .task-deadline-late {
-  color: var(--danger);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .task-balances {
@@ -2761,7 +2764,7 @@ td.nowrap {
 }
 
 .task-table th:nth-child(7) {
-  width: 5rem;
+  width: 5.5rem;
 }
 
 .task-table .closing-note {
@@ -2894,17 +2897,17 @@ td.nowrap {
 }
 
 .month-tag-closed {
-  background: var(--paid-soft);
+  background: var(--tag-bg);
   color: var(--paid);
 }
 
 .month-tag-open {
-  background: var(--pending-soft);
-  color: var(--pending);
+  background: var(--tag-bg);
+  color: var(--primary-text);
 }
 
 .month-tag-idle {
-  background: var(--neutral-soft);
+  background: var(--tag-bg);
   color: var(--muted);
 }
 
@@ -2919,7 +2922,7 @@ td.nowrap {
   margin-left: 0.75rem;
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  background: var(--paid-soft);
+  background: var(--tag-bg);
   color: var(--paid);
   font-weight: 600;
   font-size: 0.82rem;
@@ -3031,23 +3034,23 @@ button.overview-cell:hover {
 }
 
 .overview-cell-before {
-  background: var(--paid-soft);
+  background: var(--tag-bg);
   color: var(--paid);
   opacity: 0.55;
 }
 
 .overview-cell-closed {
-  background: var(--paid-soft);
+  background: var(--tag-bg);
   color: var(--paid);
 }
 
 .overview-cell-open {
-  background: var(--pending-soft);
-  color: var(--pending);
+  background: var(--tag-bg);
+  color: var(--primary-text);
 }
 
 .overview-cell-idle {
-  background: var(--neutral-soft);
+  background: var(--tag-bg);
   color: var(--muted);
 }
 
@@ -3285,3 +3288,12 @@ button.overview-cell:hover {
 @media (max-width: 1000px) {
   .finance-tiles, .finance-summary-grid { grid-template-columns: 1fr; }
 }
+
+/* Histórico de Cadastros (30/12/2026) */
+.audit-table td { vertical-align: top; }
+.audit-toggle { display: inline-flex; gap: 0.35rem; align-items: baseline; text-align: left; }
+.audit-caret { width: 0.75rem; color: var(--muted); }
+.audit-details > td { background: var(--surface-muted); padding-top: 0.25rem; padding-bottom: 0.75rem; }
+.audit-changes { width: auto; min-width: 50%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.audit-changes th, .audit-changes td { padding: 0.35rem 0.75rem; }
+.audit-changes td { white-space: pre-wrap; }

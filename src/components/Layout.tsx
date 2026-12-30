@@ -37,7 +37,7 @@ interface MenuAccess {
   canManageCompanies: boolean
   canManageInstallmentPlans: boolean
   canUseClosing: boolean
-  /** The Financeiro profile does not see the Contábil group at all, not even as "em breve" (asked on 30/12/2026). */
+  /** Only the administrator and the Contábil profile see the Contábil group (asked on 30/12/2026). */
   showAccounting: boolean
 }
 
@@ -50,21 +50,20 @@ function menuGroups(access: MenuAccess): MenuGroup[] {
         { label: 'Guias', to: '/slips' },
         ...(canManageInstallmentPlans ? [{ label: 'Parcelamentos', to: '/installment-plans' }] : []),
         // Interest and fines of recalculations: administrator only while it is tested (16/12/2026).
-        ...(isAdmin ? [{ label: 'Controle de recálculo', to: '/recalculations' }] : []),
+        ...(isAdmin ? [{ label: 'Controle de Recálculo', to: '/recalculations' }] : []),
       ],
     },
-    // Acompanhamento and Controle Contábil are links only for whoever may use them (the administrator, and Accounting
-    // once allowed); Importação Contábil is still to come. Fiscal and Accounting see the rest as "em breve", just to know
-    // they are on the way (asked on 26/11/2026); Financeiro does not see the group (30/12/2026).
+    // The Contábil group, in alphabetical order (30/12/2026). Links only for whoever may use each screen; the Contábil
+    // profile sees the rest as "em breve", just to know they are on the way; Fiscal and Financeiro do not see the group.
     {
       label: 'Contábil',
       items: showAccounting
         ? [
             canUseClosing ? { label: 'Acompanhamento', to: '/closing/overview' } : { label: 'Acompanhamento' },
-            { label: 'Importação Contábil' },
             canUseClosing ? { label: 'Controle Contábil', to: '/closing' } : { label: 'Controle Contábil' },
-            // Controle Financeira (28/12/2026): administrator only; "em breve" for everyone else.
+            // Controle Financeira (28/12/2026): administrator only.
             isAdmin ? { label: 'Controle Financeira', to: '/finance' } : { label: 'Controle Financeira' },
+            { label: 'Importação Contábil' },
           ]
         : [],
     },
@@ -72,14 +71,20 @@ function menuGroups(access: MenuAccess): MenuGroup[] {
       label: 'Cadastros',
       items: [
         ...(canManageCompanies ? [{ label: 'Empresas', to: '/companies' }] : []),
-        ...(isAdmin ? [{ label: 'Tipos de guia', to: '/slip-types' }, { label: 'Usuários', to: '/users' }] : []),
+        ...(isAdmin ? [{ label: 'Tipos de Guia', to: '/slip-types' }, { label: 'Usuários', to: '/users' }] : []),
         // Depara and suppliers (28/12/2026): shared by the Controle Financeira and the planned Importação contábil.
-        ...(isAdmin ? [{ label: 'Depara e fornecedores', to: '/registers' }] : []),
+        ...(isAdmin ? [{ label: 'Depara e Fornecedores', to: '/registers' }] : []),
       ],
     },
     {
       label: 'Administração',
-      items: isAdmin ? [{ label: 'Guias excluídas', to: '/deleted-slips' }, { label: 'Uso', to: '/usage' }] : [],
+      items: isAdmin
+        ? [
+            { label: 'Guias Excluídas', to: '/deleted-slips' },
+            { label: 'Histórico de Cadastros', to: '/audit' },
+            { label: 'Uso', to: '/usage' },
+          ]
+        : [],
     },
   ]
   return groups.filter((group) => group.items.length > 0)
@@ -174,7 +179,7 @@ export function Layout() {
             Sistema Contábil
           </Link>
           {/* keyed by the route, like the user menu: a group's menu closes on any navigation */}
-          <MainNav key={`nav:${location.pathname}`} groups={menuGroups({ isAdmin, canManageCompanies, canManageInstallmentPlans, canUseClosing, showAccounting: user.role !== 'FINANCIAL' })} />
+          <MainNav key={`nav:${location.pathname}`} groups={menuGroups({ isAdmin, canManageCompanies, canManageInstallmentPlans, canUseClosing, showAccounting: user.role === 'ADMIN' || user.role === 'ACCOUNTING' })} />
           {/* keyed by the route so the menu closes on any navigation, the back button included */}
           <UserMenu key={location.pathname} name={user.name} role={ROLE_LABELS[user.role]} onLogout={logout} />
         </div>
@@ -226,7 +231,7 @@ function UserMenu({ name, role, onLogout }: { name: string; role: string; onLogo
       {open && (
         <div className="user-menu">
           <NavLink to="/password" onClick={() => setOpen(false)}>
-            Alterar senha
+            Alterar Senha
           </NavLink>
           {/* the menu stays open, so the change is seen right away */}
           <button
@@ -237,7 +242,7 @@ function UserMenu({ name, role, onLogout }: { name: string; role: string; onLogo
               setTheme(next)
             }}
           >
-            {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+            {theme === 'dark' ? 'Tema Claro' : 'Tema Escuro'}
           </button>
           <button type="button" onClick={onLogout}>
             Sair

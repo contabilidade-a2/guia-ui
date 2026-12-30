@@ -1,6 +1,9 @@
 import { firstDayOfMonth, lastDayOfMonth } from '../lib/format'
 import { request } from './client'
 import type {
+  AuditEntry,
+  AuditFilters,
+  AuditOptions,
   ChartAccount,
   ChartAccountInput,
   CsvFile,
@@ -194,6 +197,20 @@ export const deletedSlipsApi = {
 export const calendarApi = {
   month: (year: number, month: number) => request<CalendarDay[]>('GET', `/api/calendar/${year}/${month}`),
   day: (date: string) => request<SlipTypeGroup[]>('GET', `/api/calendar/day/${date}`),
+}
+
+export const auditApi = {
+  search: (filters: AuditFilters, page: number, size: number) => {
+    const params = new URLSearchParams({ page: String(page), size: String(size) })
+    if (filters.from) params.set('from', filters.from)
+    if (filters.to) params.set('to', filters.to)
+    if (filters.entity) params.set('entity', filters.entity)
+    if (filters.action) params.set('action', filters.action)
+    if (filters.userId) params.set('userId', filters.userId)
+    if (filters.text.trim()) params.set('text', filters.text.trim())
+    return request<Page<AuditEntry>>('GET', `/api/audit?${params}`)
+  },
+  options: () => request<AuditOptions>('GET', '/api/audit/options'),
 }
 
 export const usageApi = {

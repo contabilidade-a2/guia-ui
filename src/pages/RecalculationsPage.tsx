@@ -145,7 +145,7 @@ export function RecalculationsPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Controle de recálculo</h1>
+          <h1>Controle de Recálculo</h1>
         </div>
         <div className="page-actions">
           <button

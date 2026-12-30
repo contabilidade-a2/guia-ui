@@ -29,7 +29,7 @@ export function SlipTypesPage() {
   return (
     <>
       <div className="page-header">
-        <h1>Tipos de guia</h1>
+        <h1>Tipos de Guia</h1>
         <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
           Novo tipo
         </button>

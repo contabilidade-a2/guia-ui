@@ -138,6 +138,15 @@ interface SortableHeaderProps<F extends string> {
 }
 
 /** A column header that orders the list by its column. */
+/** The thin arrow of the sortable headers: up for ascending (also the hint on a column at rest), down for descending. */
+function SortArrow({ down }: { down: boolean }) {
+  return (
+    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={down ? 'M6 2v8M2.5 6.5 6 10l3.5-3.5' : 'M6 10V2M2.5 5.5 6 2l3.5 3.5'} />
+    </svg>
+  )
+}
+
 export function SortableHeader<F extends string>({ label, field, sort, onSort, className }: SortableHeaderProps<F>) {
   const active = sort?.field === field
   const ariaSort = !active ? 'none' : sort.ascending ? 'ascending' : 'descending'
@@ -151,7 +160,7 @@ export function SortableHeader<F extends string>({ label, field, sort, onSort, c
       >
         {label}
         <span className="sort-arrow" aria-hidden="true">
-          {!active ? '↕' : sort.ascending ? '↑' : '↓'}
+          <SortArrow down={active && !sort.ascending} />
         </span>
       </button>
     </th>

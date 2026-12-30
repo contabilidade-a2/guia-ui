@@ -83,7 +83,7 @@ export function DeletedSlipsPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Guias excluídas</h1>
+          <h1>Guias Excluídas</h1>
           <p className="muted">
             Cada guia excluída fica aqui por 6 meses, com os dados e o histórico, e pode ser restaurada nesse prazo.
           </p>

@@ -40,7 +40,7 @@ export function PasswordPage() {
   return (
     <>
       <div className="page-header">
-        <h1>Alterar senha</h1>
+        <h1>Alterar Senha</h1>
       </div>
       <form className="card form narrow" onSubmit={submit}>
         <ErrorBanner message={error} />

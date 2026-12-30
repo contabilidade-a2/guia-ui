@@ -97,7 +97,7 @@ export function SlipFormPage() {
         {slipId === null ? 'Voltar para guias' : 'Voltar para a guia'}
       </Link>
       <div className="page-header">
-        <h1>{slipId === null ? 'Nova guia' : 'Editar guia'}</h1>
+        <h1>{slipId === null ? 'Nova Guia' : 'Editar Guia'}</h1>
       </div>
       <ErrorBanner message={loaded.error} onRetry={loaded.reload} />
       {loaded.loading && !loaded.data && <Loading />}

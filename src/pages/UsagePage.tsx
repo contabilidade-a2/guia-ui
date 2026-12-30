@@ -24,7 +24,7 @@ export function UsagePage() {
   return (
     <>
       <div className="page-header">
-        <h1>Uso do sistema</h1>
+        <h1>Uso do Sistema</h1>
         <Field label="Mês">
           <MonthInput value={month} onChange={(value) => value && setMonth(value)} />
         </Field>
@@ -102,6 +102,8 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
 const TABLE_LABELS: Record<string, string> = {
   tax_slip: 'Guias',
   slip_history: 'Histórico das guias',
+  register_audit: 'Histórico de Cadastros',
+  register_audit_change: 'Histórico de Cadastros (campos)',
   slip_file: 'Links da guia e do comprovante',
   deleted_slip: 'Guias excluídas',
   sent_notification: 'Registro de e-mails enviados',

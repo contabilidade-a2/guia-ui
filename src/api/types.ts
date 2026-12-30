@@ -890,3 +890,41 @@ export interface CsvFile {
   fileName: string
   content: string
 }
+
+/** Histórico de Cadastros (30/12/2026): every change to a register, administrator only. */
+export type AuditAction = 'CREATED' | 'UPDATED' | 'DELETED' | 'IMPORTED'
+
+export interface AuditChange {
+  field: string
+  before: string | null
+  after: string | null
+}
+
+export interface AuditEntry {
+  id: number
+  occurredAt: string
+  userId: number | null
+  userName: string
+  entity: string
+  entityLabel: string
+  recordId: string | null
+  recordLabel: string
+  action: AuditAction
+  summary: string | null
+  changes: AuditChange[]
+}
+
+export interface AuditOptions {
+  entities: { value: string; label: string }[]
+  actions: { value: AuditAction; label: string }[]
+  users: { id: number | null; name: string }[]
+}
+
+export interface AuditFilters {
+  from: string
+  to: string
+  entity: string
+  action: AuditAction | ''
+  userId: string
+  text: string
+}

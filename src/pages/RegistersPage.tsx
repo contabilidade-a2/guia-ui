@@ -84,7 +84,7 @@ export function RegistersPage() {
   return (
     <div className="page registers-page">
       <div className="page-header">
-        <h1>Depara e fornecedores</h1>
+        <h1>Depara e Fornecedores</h1>
       </div>
       <Segmented label="Seção" options={TABS} value={tab} onChange={setTab} strong />
       <ErrorBanner message={summary.error ?? companies.error} onRetry={summary.error ? summary.reload : companies.reload} />
